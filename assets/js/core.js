@@ -375,8 +375,8 @@
       const btn = J.$(".dd-btn", li); let t;
       btn.addEventListener("click", () => (li.classList.contains("open") ? close(li) : open(li)));
       if (fine) {
-        li.addEventListener("pointerenter", () => { clearTimeout(t); t = setTimeout(() => open(li), openLi ? 0 : 120); });
-        li.addEventListener("pointerleave", () => { clearTimeout(t); t = setTimeout(() => close(li), 220); });
+        li.addEventListener("pointerenter", () => { clearTimeout(t); open(li); });
+        li.addEventListener("pointerleave", () => { clearTimeout(t); close(li); });
       }
       li.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && li.classList.contains("open")) { e.stopPropagation(); close(li, true); }

@@ -137,20 +137,22 @@
 .site-header.hdr-wh .hdr-nav-wrap {
   display: none;
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
   height: 44px;
 }
 
 .site-header.hdr-wh .nav {
   display: block;
   margin-left: 0;
+  height: 100%;
 }
 
 .site-header.hdr-wh .nav > ul {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: clamp(0.65rem, 1.15vw, 1.5rem);
+  height: 100%;
 }
 
 .site-header.hdr-wh .nav .has-dd {
@@ -268,6 +270,11 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
 .site-header.hdr-wh .dd {
   color: var(--ink);
   text-shadow: none;
+  transition: none;
+}
+
+.site-header.hdr-wh .has-dd.open > .dd {
+  transition: opacity 0.16s var(--ease), transform 0.2s var(--ease), visibility 0s;
 }
 
 /* Single Video Hero Stage Balance under Overlay Header (QS centered cleanly in middle of video) */
