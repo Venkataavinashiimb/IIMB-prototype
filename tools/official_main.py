@@ -2,7 +2,10 @@
 (iimb.ac.in and its microsites) and list the official links inside it."""
 import re
 from urllib.parse import urljoin, urlparse, unquote
-import lxml.html as LH
+try:
+    import lxml.html as LH
+except ImportError:
+    LH = None
 
 OFFICIAL_HOSTS = {"www.iimb.ac.in", "iimb.ac.in", "ug.iimb.ac.in", "dbe.iimb.ac.in", "eep.iimb.ac.in", "library.iimb.ac.in"}
 # never follow: application systems, payment, login, lead-capture forms, social

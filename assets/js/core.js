@@ -336,6 +336,7 @@
       last = y; ticking = false;
     };
     addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    onScroll();
     hd.addEventListener("focusin", () => hd.classList.remove("is-hidden"));
   }
 
@@ -409,11 +410,132 @@
 
   /* ---------------------------------------------------------------- contents overlay */
   function setupContents() {
-    const box = J.$("#contents"), list = J.$("[data-toc]"), prev = J.$("[data-toc-preview]"), cap = J.$("[data-toc-caption]");
+    const box = J.$("#contents");
     const btns = J.$$("[data-open-contents]");
     if (!box) return;
     const here = d.body.dataset.page;
     const navKey = { programme: "programmes", theme: "research", person: "faculty", story: "news", centre: "centres" }[here] || here;
+
+    if (box.classList.contains("contents-wh")) {
+      const catsEl = J.$("[data-cwh-cats]", box), subEl = J.$("[data-cwh-sub]", box), cardsEl = J.$("[data-cwh-cards]", box);
+      const CARDS = {
+        about: [["archive-inauguration", "About IIMB", "about.html"], ["aerial", "IIMB Archives", "archives.html"]],
+        programmes: [["pgp-cohort", "All programmes", "programmes.html"], ["hr-pgpba-class", "Compare and find a programme", "programmes.html#track"]],
+        research: [["library-commons", "Research & Publications", "research.html"], ["poster-library", "IIMB Management Review", "imr.html"]],
+        faculty: [["film-classroom", "Faculty List A to Z", "faculty.html"], ["main-gate", "Faculty Recruitments", "page.html?id=faculty-recruitments"]],
+        centres: [["columns", "Centres of Excellence", "centres.html"], ["pergola", "Public Policy", "centre.html?id=cpp"]],
+        campus: [["ug-students-1", "Campus Life", "campus.html"], ["unmaad", "Festival season", "campus.html#festivals"]],
+        join: [["hr-recruiters", "For Recruiters", "join.html?id=recruiters"], ["lawn", "Alumni", "join.html?id=alumni"]],
+        admissions: [["hr-pgp-batch", "Admissions 2027", "admissions.html"], ["ug-students-2", "UG Admissions 2027 (BSc Honours)", "page.html?id=admissions-ug"]]
+      };
+      const CAMPUS_GROUPS = [
+        { h: "Life @IIMB", links: [["Campus Life", "campus.html", false], ["Photo Gallery", "page.html?id=photo-gallery", false], ["Student Welfare Office", "page.html?id=student-welfare-office", false], ["Anti-ragging Policy", "page.html?id=anti-ragging-policy", false], ["Office of Diversity and Inclusion", "page.html?id=office-of-diversity-and-inclusion", false], ["Sustainability @ IIMB", "about.html#sustainability", false]] }
+      ];
+      const readPanel = (id, titleFallback, hrefFallback) => {
+        const panel = J.$(`#dd-${id}`);
+        if (!panel) return { id, title: titleFallback, href: hrefFallback, lede: id === "campus" ? "The IIMB experience" : "", groups: id === "campus" ? CAMPUS_GROUPS : [], cards: CARDS[id] || [] };
+        const introAll = J.$(".dd-all", panel), ledeEl = J.$(".dd-lede", panel), titleEl = J.$(".dd-title", panel);
+        const groups = J.$$(".dd-col", panel).map((col) => ({
+          h: J.$(".dd-h", col)?.textContent.trim() || "",
+          links: J.$$("li > a", col).map((a) => [a.textContent.replace(" (official site)", "").trim(), a.getAttribute("href"), a.classList.contains("ext")])
+        }));
+        return {
+          id,
+          title: titleFallback || titleEl?.textContent.trim() || "",
+          href: introAll?.getAttribute("href") || hrefFallback,
+          lede: ledeEl?.textContent.trim() || "",
+          groups,
+          cards: CARDS[id] || []
+        };
+      };
+      const items = [
+        readPanel("about", "About", "about.html"),
+        readPanel("programmes", "Programmes", "programmes.html"),
+        readPanel("research", "Research", "research.html"),
+        readPanel("faculty", "Faculty", "faculty.html"),
+        readPanel("centres", "Centres of Excellence", "centres.html"),
+        readPanel("campus", "Campus Life", "campus.html"),
+        readPanel("join", "Join & Grow @ IIMB", "join.html"),
+        readPanel("admissions", "Admissions", "admissions.html")
+      ];
+      if (catsEl) {
+        catsEl.innerHTML = items.map((it, i) => `<button type="button" class="cwh-cat-btn" role="tab" aria-selected="false" data-cwh-i="${i}"><span>${J.esc(it.title)}</span><span class="cwh-tri" aria-hidden="true">▸</span></button>`).join("");
+      }
+      let activeIdx = Math.max(0, items.findIndex((it) => it.id === navKey));
+      const selectCat = (idx, animate = true) => {
+        activeIdx = Math.max(0, Math.min(items.length - 1, idx));
+        const it = items[activeIdx];
+        J.$$(".cwh-cat-btn", catsEl).forEach((b, k) => {
+          const on = k === activeIdx;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        if (subEl) {
+          subEl.innerHTML = `<div class="cwh-sub-head"><a class="cwh-sub-all" href="${J.esc(it.href)}"><span>${J.esc(it.title)}</span>${J.icon("arrow")}</a>${it.lede ? `<p class="cwh-sub-lede">${J.esc(it.lede)}</p>` : ""}</div>
+            <div class="cwh-sub-groups">${it.groups.map((grp) => `<div>${grp.h ? `<p class="cwh-subgrp-h">${J.esc(grp.h)}</p>` : ""}<ul class="cwh-sub-list">${grp.links.map(([txt, u, ext]) => `<li><a href="${J.esc(u)}"${ext ? ' class="ext"' : ""}>${J.esc(txt)}${ext ? J.icon("arrow-up") : ""}</a></li>`).join("")}</ul></div>`).join("")}</div>`;
+        }
+        if (cardsEl) {
+          cardsEl.innerHTML = it.cards.map(([k, txt, u]) => `<a class="cwh-card" href="${J.esc(u)}"><span class="cwh-card-img">${J.photo(k) ? J.img(k, { want: 800, lazy: false, alt: "" }) : ""}</span><span class="cwh-card-t">${J.esc(txt)}</span></a>`).join("");
+        }
+        const g = G();
+        if (animate && g && !J.rm) {
+          g.fromTo(J.$$(".cwh-sub > *, .cwh-card", box), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.03, ease: "power2.out", clearProps: "transform,opacity,visibility" });
+        }
+      };
+      J.$$(".cwh-cat-btn", catsEl).forEach((b) => {
+        const i = +b.dataset.cwhI;
+        b.addEventListener("click", () => selectCat(i));
+        b.addEventListener("pointerenter", () => {
+          if (d.activeElement && catsEl.contains(d.activeElement) && d.activeElement !== b) d.activeElement.blur();
+          selectCat(i, false);
+        });
+        b.addEventListener("focus", () => selectCat(i, false));
+        b.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const n = (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+            selectCat(n);
+            J.$$(".cwh-cat-btn", catsEl)[n]?.focus();
+          }
+        });
+      });
+      box.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true });
+      selectCat(activeIdx, false);
+
+      let opener = null, open = false;
+      const openIt = () => {
+        if (open) return; open = true; opener = d.activeElement;
+        box.hidden = false; box.classList.add("is-open"); btns.forEach((b) => b.setAttribute("aria-expanded", "true"));
+        lenis && lenis.stop(); d.body.style.overflow = "hidden";
+        selectCat(activeIdx, false);
+        const g = G();
+        if (g) {
+          g.fromTo(box, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.65, ease: "expo.inOut" });
+        } else box.style.clipPath = "none";
+        setTimeout(() => J.$$(".cwh-cat-btn", catsEl)[activeIdx]?.focus({ preventScroll: true }), J.rm ? 0 : 280);
+      };
+      const closeIt = () => {
+        if (!open) return; open = false;
+        btns.forEach((b) => b.setAttribute("aria-expanded", "false"));
+        const done = () => { box.hidden = true; box.classList.remove("is-open"); lenis && lenis.start(); d.body.style.overflow = ""; opener && opener.focus({ preventScroll: true }); };
+        const g = G();
+        if (g) g.to(box, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.45, ease: "expo.inOut", onComplete: done }); else done();
+      };
+      btns.forEach((b) => b.addEventListener("click", openIt));
+      J.$$("[data-close-contents]", box).forEach((b) => b.addEventListener("click", closeIt));
+      J.$$("[data-open-search]", box).forEach((b) => b.addEventListener("click", () => closeIt()));
+      box.addEventListener("click", (e) => {
+        const a = e.target.closest("a[href]");
+        if (!a) return;
+        const url = new URL(a.href, location.href);
+        if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) closeIt();
+      });
+      box.addEventListener("keydown", (e) => { if (e.key === "Escape") closeIt(); trap(box, e); });
+      J.closeContents = closeIt;
+      return;
+    }
+
+    const list = J.$("[data-toc]"), prev = J.$("[data-toc-preview]"), cap = J.$("[data-toc-caption]");
     list.innerHTML = (I.sections || []).map((s, i) => `<li><a href="${s.u}"${s.id === navKey ? ' aria-current="page"' : ""} data-img="${s.img}"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${J.esc(s.t)}</span><span class="s">${J.esc(s.sub)}</span></a></li>`).join("");
     const show = (key) => {
       if (!key || prev.dataset.key === key) return;

@@ -235,32 +235,42 @@ def build(name, title, desc, navkey, leaf_t, leaf_s, data, script):
     </div>
   </div>
 </div>
-<header class="site-header" data-intro>
-  <div class="wrap bar">
+<header class="site-header hdr-wh" data-intro>
+  <div class="wrap hdr-top">
+    <div class="hdr-left">
+      <button class="contents-btn" type="button" data-open-contents aria-expanded="false" aria-controls="contents"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Menu</span><span class="sr">Open the site contents</span></button>
+    </div>
     <a class="brand" href="index.html" aria-label="Indian Institute of Management Bangalore, home">
-      <img src="assets/brand/iimb-logo-official-960.png" width="960" height="159" alt="Indian Institute of Management Bangalore">
+      <img class="brand-white" src="assets/brand/iimb-logo-white-960.png" width="960" height="159" alt="Indian Institute of Management Bangalore">
+      <img class="brand-dark" src="assets/brand/iimb-logo-official-960.png" width="960" height="159" alt="">
     </a>
+    <div class="hdr-right">
+      <button class="hdr-search" type="button" data-open-search aria-label="Search the site (press /)"><span class="lbl">Search</span><svg class="ico"><use href="#i-search"/></svg></button>
+    </div>
+  </div>
+  <div class="hdr-rule" aria-hidden="true"></div>
+  <div class="wrap hdr-nav-wrap">
     <nav class="nav" aria-label="Main"><ul>
 {nav}
     </ul></nav>
-    <div class="tools">
-      <button class="icon-btn" type="button" data-open-search aria-label="Search the site (press /)"><svg class="ico"><use href="#i-search"/></svg></button>
-      <button class="contents-btn" type="button" data-open-contents aria-expanded="false" aria-controls="contents"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Menu</span><span class="sr">Open the site contents</span></button>
-    </div>
   </div>
   <span class="progress" aria-hidden="true"></span>
 </header>
 
-<div class="contents on-burgundy" id="contents" role="dialog" aria-modal="true" aria-label="Contents" hidden>
-  <div class="wrap top">
-    <a class="white-logo" href="index.html"><img src="assets/brand/iimb-logo-white-960.png" width="960" height="159" alt="IIM Bangalore home"></a>
-    <button class="close" type="button" data-close-contents>Close<svg class="ico"><use href="#i-close"/></svg></button>
+<div class="contents contents-wh" id="contents" role="dialog" aria-modal="true" aria-label="Contents" data-lenis-prevent hidden>
+  <div class="cwh-head">
+    <div class="wrap cwh-top">
+      <button class="close cwh-close" type="button" data-close-contents><svg class="ico"><use href="#i-close"/></svg><span>Close</span></button>
+      <a class="cwh-logo" href="index.html" aria-label="Indian Institute of Management Bangalore, home"><img src="assets/brand/iimb-logo-official-960.png" width="960" height="159" alt="Indian Institute of Management Bangalore"></a>
+      <button class="cwh-search" type="button" data-open-search aria-label="Search the site (press /)"><span>Search</span><svg class="ico"><use href="#i-search"/></svg></button>
+    </div>
   </div>
-  <div class="wrap body">
-    <ol class="toc" data-toc></ol>
-    <div class="aside"><div class="preview" data-toc-preview></div><p class="caption" data-toc-caption></p></div>
+  <div class="wrap cwh-body" data-lenis-prevent>
+    <div class="cwh-col cwh-cats" data-cwh-cats role="tablist" aria-orientation="vertical" aria-label="Main categories"></div>
+    <div class="cwh-col cwh-sub" data-cwh-sub></div>
+    <div class="cwh-col cwh-cards" data-cwh-cards></div>
   </div>
-  <div class="wrap quick">
+  <div class="wrap quick cwh-foot">
     <a href="admissions.html">Admissions</a><a href="programme.html?id=executive-education">Executive Education</a><a href="join.html?id=recruiters">For Recruiters</a><a href="join.html?id=alumni">Alumni</a><a href="join.html?id=faculty">Faculty Recruitments</a><a href="join.html?id=jobs">Job Opportunities</a><a href="programmes.html#ug">UG Programmes</a><a href="imr.html">Journal</a><a href="https://iimbx.iimb.ac.in/" class="ext">IIMBx</a><a href="https://www.iimb.ac.in/JJM/" class="ext">Jal Jeevan Mission</a><a href="https://iimcat.ac.in/" class="ext">CAT 2026</a><a href="https://www.iimb.ac.in/contactus" class="ext">Contact us</a><a href="search.html">Search</a>
     <div class="fs-btns" role="group" aria-label="Text size"><button type="button" data-fs="-1" aria-label="Smaller text">A<sup>-</sup></button><button type="button" data-fs="0" aria-label="Normal text size">A</button><button type="button" data-fs="1" aria-label="Larger text">A<sup>+</sup></button></div>
     <button class="lang-btn" type="button" data-lang-toggle>हिन्दी</button>

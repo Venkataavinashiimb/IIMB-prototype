@@ -76,10 +76,22 @@
       ${n.standfirst ? `<p class="nr-dek">${esc(n.standfirst)}</p>` : ""}
       <a class="nr-go" href="${u.story(n.id)}" tabindex="-1" aria-hidden="true"><span>Read the story</span>${icon("arrow")}</a></article>`).join("");
 
+    const qsTitle = $(".cover-qs-t");
+    if (qsTitle && !qsTitle.dataset.split) {
+      const txt = qsTitle.textContent.trim();
+      qsTitle.setAttribute("aria-label", txt);
+      qsTitle.dataset.split = "1";
+      qsTitle.innerHTML = txt.split(/\s+/).map((w) => `<span class="qs-w-mask"><span class="qs-w">${esc(w)}</span></span>`).join(" ");
+      if (J.gsap && !J.rm) {
+        J.gsap.set(".qs-w", { yPercent: 120, autoAlpha: 0 });
+        J.gsap.set(".cover-qs-row", { yPercent: 125, autoAlpha: 0 });
+      }
+    }
+
     J.bgFilm($("[data-cover-film] video"));
   }
 
-  /* Cinematic opening: rule → film aperture → motto + headline → finder. */
+  /* Cinematic opening: rule → film aperture → word-by-word headline → bottom-masked badge & tagline → finder. */
   function intro(delay) {
     const g = J.gsap; if (!g) return;
     const film = $("[data-cover-film]"), short = delay > 0;
@@ -88,7 +100,11 @@
     const v = film && film.querySelector("video"); if (v) g.delayedCall(delay || 0, () => { try { v.currentTime = 0; } catch (e) {} });
     tl.fromTo(".utility", { yPercent: -100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9 }, short ? 0.45 : 0.95)
       .fromTo(".site-header", { yPercent: -100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1 }, short ? 0.5 : 1.0);
-    g.set(".cover-title", { visibility: "visible" });
+    if ($$(".qs-w").length) {
+      tl.fromTo(".qs-w", { yPercent: 120, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.72, stagger: 0.14, ease: "power3.out", clearProps: "transform" }, short ? 0.25 : 0.35)
+        .fromTo(".cover-qs-row", { yPercent: 125, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.85, ease: "power3.out", clearProps: "transform" }, ">-0.1");
+    }
+    g.set([".cover-title", ".cover-base"], { visibility: "visible" });
     scenes();
   }
 
