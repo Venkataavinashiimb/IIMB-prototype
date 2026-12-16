@@ -10752,18 +10752,6 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
   padding-block: clamp(3.25rem, 6vw, 5.5rem);
 }
 
-[data-page="index"] .newsroom::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(../img/pergola-light-1600.jpg) right top / min(56vw, 720px) auto no-repeat;
-  opacity: 0.055;
-  filter: grayscale(100%) contrast(1.15);
-  mask-image: linear-gradient(225deg, #000 0%, transparent 60%);
-  -webkit-mask-image: linear-gradient(225deg, #000 0%, transparent 60%);
-  pointer-events: none;
-}
-
 [data-page="index"] .newsroom > .wrap {
   position: relative;
   z-index: 1;
