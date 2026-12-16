@@ -70,7 +70,7 @@
       calEl.innerHTML = ups.map((e, i) => {
         const [yy, m, dd] = e.start.split("-");
         const dow = DAYS_SHORT[new Date(Date.UTC(+yy, +m - 1, +dd)).getUTCDay()];
-        return `<li class="cal-item ev-ledger-row kind-${J.slug(e.kind)}${i === 0 ? " is-active" : ""}" data-ev-i="${i}"><a class="ev-row-link" href="${u.story(e.id)}">
+        return `<li class="cal-item ev-ledger-row kind-${J.slug(e.kind)}" data-ev-i="${i}"><a class="ev-row-link" href="${u.story(e.id)}">
           <span class="ev-row-date">
             <span class="ev-row-day">${+dd}</span>
             <span class="ev-row-mon">${J.monthName(+m - 1, true)}</span>
@@ -91,16 +91,15 @@
       const todayY = now.getFullYear(), todayM = now.getMonth() + 1, todayD = now.getDate();
       const todayIso = `${todayY}-${pad2(todayM)}-${pad2(todayD)}`;
 
-      const [y0, m0] = ups[0].start.split("-").map(Number);
       const months = [0, 1, 2].map((off) => {
-        const d0 = new Date(Date.UTC(y0, m0 - 1 + off, 1));
+        const d0 = new Date(Date.UTC(todayY, todayM - 1 + off, 1));
         const y = d0.getUTCFullYear(), m = d0.getUTCMonth() + 1;
         const ym = `${y}-${pad2(m)}`;
         const count = ups.filter((ev) => ev.start.startsWith(ym)).length;
         return { y, m, ym, count };
       });
       let activeMo = 0;
-      let activeIdx = 0;
+      let activeIdx = -1;
 
       const renderCalendar = () => {
         const { y, m } = months[activeMo];
@@ -133,19 +132,21 @@
 
         $$("[data-mo-i]", monthsEl).forEach((btn) => btn.addEventListener("click", () => {
           activeMo = +btn.dataset.moI;
-          const firstInMo = ups.findIndex((ev) => ev.start.startsWith(months[activeMo].ym));
-          if (firstInMo >= 0) activeIdx = firstInMo;
+          activeIdx = -1;
           renderCalendar();
           syncRows();
         }));
         $$("[data-ev-i]", monthsEl).forEach((el) => {
           const idx = +el.dataset.evI;
           el.addEventListener("pointerenter", () => setActive(idx, false));
+          el.addEventListener("pointerleave", () => setActive(-1, false));
           el.addEventListener("focus", () => setActive(idx, false));
+          el.addEventListener("blur", () => setActive(-1, false));
         });
         $$("[data-ev-range]", monthsEl).forEach((el) => {
           const idx = +el.dataset.evRange;
           el.addEventListener("pointerenter", () => setActive(idx, false));
+          el.addEventListener("pointerleave", () => setActive(-1, false));
         });
       };
 
@@ -155,17 +156,22 @@
       };
 
       const setActive = (idx, switchMonth = true) => {
-        if (idx < 0 || idx >= ups.length) return;
+        if (idx < -1 || idx >= ups.length) return;
         const changed = activeIdx !== idx;
         activeIdx = idx;
-        const evYm = ups[idx].start.slice(0, 7);
-        const moIdx = months.findIndex((mo) => mo.ym === evYm);
-        if (switchMonth && moIdx >= 0 && moIdx !== activeMo) {
-          activeMo = moIdx;
-          renderCalendar();
+        if (idx >= 0) {
+          const evYm = ups[idx].start.slice(0, 7);
+          const moIdx = months.findIndex((mo) => mo.ym === evYm);
+          if (switchMonth && moIdx >= 0 && moIdx !== activeMo) {
+            activeMo = moIdx;
+            renderCalendar();
+          } else if (changed) {
+            $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));
+            $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evRange === idx));
+          }
         } else if (changed) {
-          $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));
-          $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evRange === idx));
+          $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.remove("is-active"));
+          $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.remove("is-active"));
         }
         syncRows();
       };
@@ -176,6 +182,8 @@
           el.addEventListener("pointerenter", () => setActive(idx, true));
           el.addEventListener("focusin", () => setActive(idx, true));
         });
+        calEl.addEventListener("pointerleave", () => setActive(-1, false));
+        calEl.addEventListener("focusout", (e) => { if (!calEl.contains(e.relatedTarget)) setActive(-1, false); });
       }
 
       renderCalendar();
