@@ -26,60 +26,34 @@
     $("[data-accr]").innerHTML = `<a href="https://www.efmdglobal.org/" class="accr-i"><img src="assets/img/efmd-equis.png" width="1021" height="737" alt="EQUIS accredited (EFMD)" loading="lazy"><span>EQUIS accredited since 2010; re-accredited in December 2021</span></a>
       <a href="https://globalnetwork.io/" class="accr-i"><img src="assets/img/gnam.png" width="765" height="326" alt="Global Network for Advanced Management" loading="lazy"><span>Member of the Global Network for Advanced Management since 2012</span></a>`;
 
-    /* programmes: Modern Interactive Programme Explorer (Filterable Pathway Tabs + Grid + Sticky Spotlight) */
+    /* programmes: Full-Bleed Visual Editorial Gallery with Pathway Filter Pills */
     const pxTabsEl = $("[data-px-tabs]");
-    const pxGridEl = $("[data-px-grid]");
-    const pxSpotEl = $("[data-px-spot]");
-    if (pxGridEl && pxSpotEl && I.programmes.length) {
+    const pxGalEl = $("[data-px-gallery]");
+    if (pxGalEl && I.programmes.length) {
       const levels = ["All", ...new Set(I.programmes.map((p) => p.level))];
       let curLvl = "All";
-      let curProgId = I.programmes[0].id;
 
-      const renderSpot = (p) => {
-        if (!p) return;
-        pxSpotEl.innerHTML = `<div class="px-spot-card">
-          <div class="px-spot-img">${J.img(p.img, { want: 1200, sizes: "(min-width: 960px) 36vw, 100vw", alt: p.name })}
-            <span class="px-spot-badge">${esc(p.short)}</span>
-          </div>
-          <div class="px-spot-body">
-            <p class="px-spot-lvl">${esc(p.level)}${p.duration ? ` · ${esc(p.duration)}` : ""}</p>
-            <h3 class="px-spot-t">${esc(p.name)}</h3>
-            <p class="px-spot-sum">${esc(p.summary)}</p>
-            <a class="px-spot-cta" href="${u.prog(p.id)}"><span>Explore ${esc(p.short)}</span>${icon("arrow")}</a>
-          </div>
-        </div>`;
-      };
-
-      const renderGrid = () => {
+      const renderGallery = () => {
         const list = curLvl === "All" ? I.programmes : I.programmes.filter((p) => p.level === curLvl);
-        if (!list.some((p) => p.id === curProgId)) curProgId = list[0]?.id || "";
-        pxGridEl.innerHTML = list.map((p) => {
-          const on = p.id === curProgId;
-          return `<a class="px-card${on ? " is-active" : ""}" href="${u.prog(p.id)}" data-px-id="${esc(p.id)}">
-            <span class="px-card-top">
-              <span class="px-short">${esc(p.short)}</span>
-              <span class="px-lvl">${esc(p.level)}</span>
+        pxGalEl.innerHTML = list.map((p, idx) => {
+          const isLead = idx === 0 && list.length > 2;
+          const first = String(p.summary).match(/^.*?[.!?](\s|$)/);
+          const blurb = (first ? first[0] : p.summary).trim();
+          return `<a class="px-photo-card${isLead ? " is-lead" : ""}" href="${u.prog(p.id)}">
+            <span class="px-photo-bg">${J.img(p.img, { want: isLead ? 1200 : 800, sizes: isLead ? "(min-width: 960px) 60vw, 100vw" : "(min-width: 960px) 28vw, 100vw", alt: p.name })}</span>
+            <span class="px-photo-scrim" aria-hidden="true"></span>
+            <span class="px-photo-top">
+              <span class="px-glass-pill">${esc(p.short)}</span>
+              ${p.duration ? `<span class="px-dur-pill">${esc(p.duration.split("·")[0].trim())}</span>` : ""}
             </span>
-            <span class="px-name">${esc(p.name)}</span>
-            <span class="px-card-foot">
-              <span class="px-dur">${esc(p.duration || p.degree || "")}</span>
-              <span class="px-ar" aria-hidden="true">${icon("arrow")}</span>
+            <span class="px-photo-body">
+              <span class="px-photo-lvl">${esc(p.level)}</span>
+              <h3 class="px-photo-name">${esc(p.name)}</h3>
+              <p class="px-photo-dek">${esc(blurb)}</p>
+              <span class="px-photo-cta"><span>Explore programme</span>${icon("arrow")}</span>
             </span>
           </a>`;
         }).join("");
-
-        $$("[data-px-id]", pxGridEl).forEach((card) => {
-          const id = card.dataset.pxId;
-          const activate = () => {
-            if (curProgId === id) return;
-            curProgId = id;
-            $$("[data-px-id]", pxGridEl).forEach((c) => c.classList.toggle("is-active", c.dataset.pxId === id));
-            renderSpot(I.programmes.find((p) => p.id === id));
-          };
-          card.addEventListener("pointerenter", activate);
-          card.addEventListener("focus", activate);
-        });
-        renderSpot(I.programmes.find((p) => p.id === curProgId) || list[0]);
       };
 
       if (pxTabsEl) {
@@ -90,13 +64,11 @@
         $$("[data-px-lvl]", pxTabsEl).forEach((btn) => btn.addEventListener("click", () => {
           curLvl = btn.dataset.pxLvl;
           $$("[data-px-lvl]", pxTabsEl).forEach((b) => { const on = b === btn; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
-          renderGrid();
+          renderGallery();
         }));
       }
 
-      renderGrid();
-    } else if ($("[data-pc-track]")) {
-      $("[data-pc-track]").innerHTML = I.programmes.map(J.progCard).join("");
+      renderGallery();
     }
 
     /* insights from our faculty (iimb.ac.in homepage) */
