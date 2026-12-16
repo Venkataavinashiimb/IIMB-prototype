@@ -11572,3 +11572,193 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
 [data-page="index"] .insights .in2:hover .in2-go .ico {
   transform: translate(2px, -2px);
 }
+
+/* ---------- 8. Student Achievements: Deep Burgundy Laureate Bento Showcase ---------- */
+[data-page="index"] .achievements {
+  background: linear-gradient(160deg, var(--burgundy) 0%, var(--burgundy-deep) 100%);
+  color: var(--white);
+  padding-block: clamp(3.5rem, 6.5vw, 5.75rem);
+}
+
+[data-page="index"] .achievements .cal-head h2 {
+  color: var(--white);
+}
+
+[data-page="index"] .achievements .arrow-link {
+  color: var(--white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  padding-bottom: 0.3rem;
+}
+
+[data-page="index"] .achievements .arrow-link .ico {
+  color: var(--blush);
+}
+
+[data-page="index"] .achievements .arrow-link:hover {
+  color: var(--blush);
+  border-bottom-color: var(--blush);
+}
+
+[data-page="index"] .achievements .ach-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+@media (min-width: 960px) {
+  [data-page="index"] .achievements .ach-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+
+  [data-page="index"] .achievements .ach:first-child {
+    grid-column: span 5;
+    grid-row: span 2;
+  }
+
+  [data-page="index"] .achievements .ach:nth-child(n + 2) {
+    grid-column: span 7;
+  }
+}
+
+[data-page="index"] .achievements .ach {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  transition: transform 0.32s var(--ease), background 0.25s, border-color 0.25s, box-shadow 0.32s var(--ease);
+}
+
+[data-page="index"] .achievements .ach:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 26px 48px -24px rgba(0, 0, 0, 0.55);
+}
+
+[data-page="index"] .achievements .ach-a {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto auto auto 1fr;
+  gap: 0.7rem;
+  padding: clamp(1.1rem, 2vw, 1.45rem);
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
+@media (min-width: 640px) {
+  [data-page="index"] .achievements .ach:nth-child(n + 2) .ach-a {
+    grid-template-columns: minmax(175px, 215px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 1.35rem;
+    row-gap: 0.5rem;
+    align-items: start;
+  }
+
+  [data-page="index"] .achievements .ach:nth-child(n + 2) .ach-img {
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 175px;
+  }
+}
+
+[data-page="index"] .achievements .ach-img {
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.25);
+  aspect-ratio: 16 / 10;
+}
+
+[data-page="index"] .achievements .ach-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.85s var(--ease);
+}
+
+[data-page="index"] .achievements .ach:hover .ach-img img {
+  transform: scale(1.06);
+}
+
+[data-page="index"] .achievements .ach-meta {
+  margin: 0.2rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  font: 600 0.72rem/1.2 var(--f-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+[data-page="index"] .achievements .ach-meta .ach-tag {
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--white);
+}
+
+[data-page="index"] .achievements .ach-t {
+  margin: 0;
+  font: 600 clamp(1.06rem, 0.96rem + 0.3vw, 1.28rem)/1.28 var(--f-display);
+  color: var(--white);
+}
+
+[data-page="index"] .achievements .ach:first-child .ach-t {
+  font-size: clamp(1.18rem, 1.04rem + 0.42vw, 1.48rem);
+}
+
+[data-page="index"] .achievements .ach-t span {
+  background: none;
+}
+
+[data-page="index"] .achievements .ach-d {
+  margin: 0;
+  font: 400 0.88rem/1.56 var(--f-sans);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+[data-page="index"] .achievements .ach-go {
+  align-self: end;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 0.74rem/1 var(--f-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cream);
+  transition: color 0.2s;
+}
+
+[data-page="index"] .achievements .ach-go .ico {
+  width: 14px;
+  height: 14px;
+  color: var(--blush);
+  transition: transform 0.3s var(--ease);
+}
+
+[data-page="index"] .achievements .ach:hover .ach-go {
+  color: var(--white);
+}
+
+[data-page="index"] .achievements .ach:hover .ach-go .ico {
+  transform: translate(2px, -2px);
+}
+
+[data-page="index"] .achievements .src {
+  color: rgba(255, 255, 255, 0.72);
+  margin-top: 1.6rem;
+}
+
+[data-page="index"] .achievements .src a {
+  color: var(--white);
+}
