@@ -770,10 +770,11 @@
     J.dragRail(rail);
     const cards = J.$$(".pc-card", track);
     if (dotsBox) dotsBox.innerHTML = `<span class="pc-prog" aria-hidden="true"><i data-pc-fill></i></span><span class="pc-count num" data-pc-count>01 / ${String(cards.length).padStart(2, "0")}</span>`;
-    const step = () => { const c = cards[0]; return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 24) : 400; };
+    const step = () => { const c = track.children[0]; return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 24) : 400; };
     const setProgress = (p) => {
+      const n = Math.max(1, track.children.length);
       const fill = J.$("[data-pc-fill]", root); if (fill) fill.style.transform = `scaleX(${Math.max(0.04, p)})`;
-      const cnt = J.$("[data-pc-count]", root); if (cnt) cnt.textContent = `${String(Math.min(cards.length, 1 + Math.round(p * (cards.length - 1)))).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
+      const cnt = J.$("[data-pc-count]", root); if (cnt) cnt.textContent = `${String(Math.min(n, 1 + Math.round(p * (n - 1)))).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
       if (prev) prev.disabled = p < 0.01; if (next) next.disabled = p > 0.99;
     };
     let targetLeft = 0, rafId = 0, lastT = 0, snapTimer = 0;
