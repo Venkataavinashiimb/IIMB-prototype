@@ -514,16 +514,22 @@
         } else box.style.clipPath = "none";
         setTimeout(() => J.$$(".cwh-cat-btn", catsEl)[activeIdx]?.focus({ preventScroll: true }), J.rm ? 0 : 280);
       };
-      const closeIt = () => {
+      const closeIt = (keepLock = false) => {
         if (!open) return; open = false;
         btns.forEach((b) => b.setAttribute("aria-expanded", "false"));
-        const done = () => { box.hidden = true; box.classList.remove("is-open"); lenis && lenis.start(); d.body.style.overflow = ""; opener && opener.focus({ preventScroll: true }); };
+        const done = () => {
+          box.hidden = true; box.classList.remove("is-open");
+          if (!keepLock && !J.$("#finder.is-open")) {
+            lenis && lenis.start(); d.body.style.overflow = "";
+            opener && opener.focus({ preventScroll: true });
+          }
+        };
         const g = G();
         if (g) g.to(box, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.45, ease: "expo.inOut", onComplete: done }); else done();
       };
       btns.forEach((b) => b.addEventListener("click", openIt));
-      J.$$("[data-close-contents]", box).forEach((b) => b.addEventListener("click", closeIt));
-      J.$$("[data-open-search]", box).forEach((b) => b.addEventListener("click", () => closeIt()));
+      J.$$("[data-close-contents]", box).forEach((b) => b.addEventListener("click", () => closeIt(false)));
+      J.$$("[data-open-search]", box).forEach((b) => b.addEventListener("click", () => closeIt(true)));
       box.addEventListener("click", (e) => {
         const a = e.target.closest("a[href]");
         if (!a) return;
@@ -648,18 +654,25 @@
     };
     const openIt = () => {
       if (open) return; open = true; opener = d.activeElement;
-      box.hidden = false; box.classList.add("is-open"); lenis && lenis.stop(); d.body.style.overflow = "hidden";
+      box.hidden = false; box.classList.add("is-open"); out.setAttribute("data-lenis-prevent", ""); lenis && lenis.stop(); d.body.style.overflow = "hidden";
       render();
       const g = G();
-      if (g) { g.fromTo(panel, { yPercent: -100 }, { yPercent: 0, duration: 0.75, ease: "expo.out" }); g.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.5 }); }
-      else { panel.style.transform = "none"; scrim.style.opacity = 1; }
+      if (g) {
+        g.killTweensOf([panel, scrim]);
+        g.fromTo(panel, { y: 0, yPercent: -100 }, { y: 0, yPercent: 0, duration: 0.65, ease: "expo.out", clearProps: "transform" });
+        g.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.45 });
+      } else { panel.style.transform = "none"; scrim.style.opacity = 1; }
       setTimeout(() => input.focus(), J.rm ? 0 : 120);
     };
     const closeIt = () => {
       if (!open) return; open = false;
       const done = () => { box.hidden = true; box.classList.remove("is-open"); lenis && lenis.start(); d.body.style.overflow = ""; opener && opener.focus({ preventScroll: true }); };
       const g = G();
-      if (g) { g.to(panel, { yPercent: -100, duration: 0.45, ease: "expo.in" }); g.to(scrim, { opacity: 0, duration: 0.45, onComplete: done }); } else done();
+      if (g) {
+        g.killTweensOf([panel, scrim]);
+        g.to(panel, { y: 0, yPercent: -100, duration: 0.4, ease: "expo.in" });
+        g.to(scrim, { opacity: 0, duration: 0.4, onComplete: done });
+      } else done();
     };
     J.$$("[data-open-search]").forEach((b) => b.addEventListener("click", openIt));
     J.$$("[data-close-search]").forEach((b) => b.addEventListener("click", closeIt));

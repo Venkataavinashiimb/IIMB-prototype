@@ -12320,3 +12320,8 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
   background-size: 100% 100%;
   color: var(--white);
 }
+
+/* ---------- 10. Search Overlay Panel Fix ---------- */
+.finder.is-open .panel {
+  transform: none;
+}
