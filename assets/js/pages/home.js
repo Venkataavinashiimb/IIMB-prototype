@@ -65,12 +65,12 @@
     if (calEl) {
       calEl.innerHTML = ups.map((e, i) => {
         const [yy, m, dd] = e.start.split("-");
-        return `<li class="cal-item kind-${J.slug(e.kind)}${i === 0 ? " is-active" : ""}" data-ev-i="${i}"><a href="${u.story(e.id)}">
-          <span class="ci-day num">${+dd}</span>
-          <span class="ci-body">
-            <span class="ci-meta">${J.monthName(+m - 1, true)} ${yy}, ${esc(e.kind)}</span>
-            <span class="ci-t">${esc(e.title)}</span>
-            <span class="ci-h">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span>
+        return `<li class="cal-item ev-card kind-${J.slug(e.kind)}${i === 0 ? " is-active" : ""}" data-ev-i="${i}"><a class="ev-link" href="${u.story(e.id)}">
+          <span class="ev-day num">${+dd}</span>
+          <span class="ev-body">
+            <span class="ev-meta">${J.monthName(+m - 1, true)} ${yy} · ${esc(e.kind)}</span>
+            <span class="ev-title">${esc(e.title)}</span>
+            <span class="ev-host">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span>
           </span></a></li>`;
       }).join("");
     }
