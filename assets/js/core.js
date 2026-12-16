@@ -771,38 +771,38 @@
     const cards = J.$$(".pc-card", track);
     if (dotsBox) dotsBox.innerHTML = `<span class="pc-prog" aria-hidden="true"><i data-pc-fill></i></span><span class="pc-count num" data-pc-count>01 / ${String(cards.length).padStart(2, "0")}</span>`;
     const step = () => { const c = cards[0]; return c ? c.getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 24) : 400; };
-    let pin = null;
     const setProgress = (p) => {
       const fill = J.$("[data-pc-fill]", root); if (fill) fill.style.transform = `scaleX(${Math.max(0.04, p)})`;
       const cnt = J.$("[data-pc-count]", root); if (cnt) cnt.textContent = `${String(Math.min(cards.length, 1 + Math.round(p * (cards.length - 1)))).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
       if (prev) prev.disabled = p < 0.01; if (next) next.disabled = p > 0.99;
     };
     const go = (dir) => {
-      if (pin && pin.isActive !== undefined && root.classList.contains("pc-pinned")) {
-        const y = Math.min(pin.end, Math.max(pin.start, scrollY + dir * step()));
-        J.lenis ? J.lenis.scrollTo(y, { duration: 0.9 }) : scrollTo({ top: y, behavior: J.rm ? "auto" : "smooth" });
-      } else rail.scrollBy({ left: dir * step(), behavior: J.rm ? "auto" : "smooth" });
+      rail.scrollBy({ left: dir * step(), behavior: J.rm ? "auto" : "smooth" });
     };
     prev && prev.addEventListener("click", () => go(-1));
     next && next.addEventListener("click", () => go(1));
-    rail.addEventListener("scroll", () => requestAnimationFrame(() => { if (!root.classList.contains("pc-pinned")) setProgress(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth)); }), { passive: true });
+    rail.addEventListener("wheel", (e) => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      if (max <= 2) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.stopPropagation();
+        return;
+      }
+      const dy = e.deltaY;
+      const canFwd = dy > 0 && rail.scrollLeft < max - 2;
+      const canBack = dy < 0 && rail.scrollLeft > 2;
+      if (canFwd || canBack) {
+        e.preventDefault();
+        e.stopPropagation();
+        rail.scrollLeft += dy;
+      }
+    }, { passive: false });
+    rail.addEventListener("scroll", () => requestAnimationFrame(() => setProgress(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth))), { passive: true });
     setProgress(0);
     const g = G();
     if (!g) return;
     g.fromTo(cards, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.85, ease: J.ease, stagger: 0.07, clearProps: "transform,opacity,visibility", scrollTrigger: { trigger: rail, start: "top 94%", once: true } });
     g.fromTo(J.$$(".pc-img", track), { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 1.1, ease: "expo.inOut", stagger: 0.07, clearProps: "clipPath", scrollTrigger: { trigger: rail, start: "top 94%", once: true } });
-    const mm = g.matchMedia();
-    mm.add("(min-width: 1000px) and (min-height: 700px)", () => {
-      root.classList.add("pc-pinned");
-      rail.scrollLeft = 0;
-      const head = () => parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--header-h")) || 76;
-      const dist = () => Math.max(0, track.scrollWidth - rail.clientWidth + 8);
-      const tw = g.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: root, start: () => "top " + head(), end: () => "+=" + dist(), pin: true, scrub: 0.7, invalidateOnRefresh: true, anticipatePin: 1, onUpdate: (st) => setProgress(st.progress) } });
-      pin = tw.scrollTrigger;
-      /* each card comes into focus as it crosses the middle of the screen */
-      cards.forEach((c) => ScrollTrigger.create({ trigger: c, containerAnimation: tw, start: "left 70%", end: "right 30%", toggleClass: "in-focus" }));
-      return () => { root.classList.remove("pc-pinned"); pin = null; g.set(track, { clearProps: "transform" }); };
-    });
   };
 
   /* ---------------------------------------------------------------- boot */
