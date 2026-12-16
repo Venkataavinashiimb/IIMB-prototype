@@ -1221,57 +1221,6 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
   box-shadow: 0 14px 32px -24px rgba(20, 20, 20, 0.22);
 }
 
-[data-page="index"] .calendar .ev-mo-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
-  padding: 0.25rem;
-  border-radius: 8px;
-  background: var(--cream-2);
-  margin-bottom: 1.1rem;
-}
-
-[data-page="index"] .calendar .ev-mo-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.48rem 0.5rem;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  font: 600 0.78rem/1 var(--f-sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-}
-
-[data-page="index"] .calendar .ev-mo-tab em {
-  font-style: normal;
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: rgba(99, 17, 17, 0.12);
-  color: var(--burgundy);
-  font-size: 0.68rem;
-}
-
-[data-page="index"] .calendar .ev-mo-tab.on {
-  background: var(--white);
-  color: var(--burgundy);
-  box-shadow: 0 4px 10px -6px rgba(20, 20, 20, 0.3);
-}
-
-[data-page="index"] .calendar .ev-mo-tab.on em {
-  background: var(--red);
-  color: var(--white);
-}
-
 [data-page="index"] .calendar .cal-mo-head {
   display: flex;
   align-items: center;
