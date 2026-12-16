@@ -181,8 +181,8 @@
       if (calEl) {
         $$("[data-ev-i]", calEl).forEach((el) => {
           const idx = +el.dataset.evI;
-          el.addEventListener("pointerenter", () => setActive(idx, true));
-          el.addEventListener("focusin", () => setActive(idx, true));
+          el.addEventListener("pointerenter", () => setActive(idx, false));
+          el.addEventListener("focusin", () => setActive(idx, false));
         });
         calEl.addEventListener("pointerleave", () => setActive(-1, false));
         calEl.addEventListener("focusout", (e) => { if (!calEl.contains(e.relatedTarget)) setActive(-1, false); });
