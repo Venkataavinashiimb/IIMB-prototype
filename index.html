@@ -10,7 +10,7 @@
 <link rel="preload" href="assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/journal.css?v=149237cc">
-<link rel="stylesheet" href="assets/css/pages.css?v=46ab1289">
+<link rel="stylesheet" href="assets/css/pages.css?v=30a48ead">
 <script>(function(d){var h=d.documentElement;h.classList.add('js');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm){h.classList.add('mp');setTimeout(function(){h.classList.remove('mp');h.classList.remove('leaf-in')},3500)}try{var fz=localStorage.getItem('j-fs');if(fz)h.style.fontSize=fz+'%';if(!rm&&sessionStorage.getItem('j-leaf'))h.classList.add('leaf-in');if(localStorage.getItem('j-lang')==='hi'){h.lang='hi';h.classList.add('lang-hi')}}catch(e){}})(document)</script>
 </head>
 <body data-page="index">
@@ -151,12 +151,19 @@
 </section>
 
 <section class="section brief" aria-labelledby="brief-h">
-  <div class="wrap grid">
-    <h2 class="h2 brief-h" id="brief-h" data-split>The institution, in brief</h2>
-    <div class="brief-text">
-      <p class="brief-p" data-brief></p>
-      <p class="src" data-brief-src data-fade></p>
-      <a class="arrow-link" href="about.html" data-fade><span>Read the institutional story</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+  <div class="wrap">
+    <div class="brief-stage">
+      <div class="brief-media">
+        <img src="assets/img/pergola-1600.jpg" srcset="assets/img/pergola-800.jpg 800w, assets/img/pergola-1600.jpg 1600w" sizes="(min-width: 900px) 60vw, 100vw" width="1600" height="1067" alt="IIM Bangalore stone pergola campus walkway with students" loading="lazy" decoding="async">
+      </div>
+      <div class="brief-card">
+        <h2 class="h2 brief-h" id="brief-h" data-split>The institution, in brief</h2>
+        <div class="brief-text">
+          <p class="brief-p" data-brief></p>
+          <p class="src" data-brief-src data-fade></p>
+          <a class="arrow-link" href="about.html" data-fade><span>Read the institutional story</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
     </div>
     <dl class="brief-facts" data-brief-facts data-stagger></dl>
   </div>

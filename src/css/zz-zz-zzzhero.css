@@ -820,3 +820,109 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
   background: var(--burgundy);
   color: var(--white);
 }
+
+/* ---------- 3. The Institution, in Brief (Single Image + Overlapping White Card) ---------- */
+[data-page="index"] .brief {
+  background: var(--cream-2);
+  padding-block: clamp(3rem, 6vw, 5.25rem);
+}
+
+[data-page="index"] .brief-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+[data-page="index"] .brief-media {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--cream);
+  aspect-ratio: 16 / 10;
+  box-shadow: 0 24px 48px -24px rgba(20, 20, 20, 0.28);
+}
+
+[data-page="index"] .brief-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+[data-page="index"] .brief-card {
+  position: relative;
+  z-index: 2;
+  background: var(--white);
+  border-radius: 12px;
+  padding: clamp(1.6rem, 3.5vw, 3rem) clamp(1.4rem, 3.8vw, 3.2rem);
+  margin: -2.2rem 0.65rem 0;
+  box-shadow: 0 24px 52px -22px rgba(20, 20, 20, 0.18);
+}
+
+[data-page="index"] .brief .brief-h {
+  margin: 0 0 1.1rem;
+  max-width: 11ch;
+  font: 700 clamp(2rem, 1.35rem + 2.1vw, 3.2rem)/1.06 var(--f-display);
+  color: var(--burgundy);
+}
+
+[data-page="index"] .brief .brief-text {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+[data-page="index"] .brief .brief-p {
+  margin: 0;
+  max-width: 52ch;
+  font: 400 clamp(0.95rem, 0.9rem + 0.18vw, 1.04rem)/1.65 var(--f-sans);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+[data-page="index"] .brief .src {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--mute);
+}
+
+[data-page="index"] .brief .arrow-link {
+  margin-top: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(166, 26, 28, 0.35);
+  color: var(--burgundy);
+  font-size: 0.9rem;
+}
+
+[data-page="index"] .brief .arrow-link:hover {
+  border-bottom-color: var(--red);
+  color: var(--red);
+}
+
+[data-page="index"] .brief .brief-facts {
+  margin: clamp(2.2rem, 4vw, 3.2rem) 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem var(--g);
+}
+
+@media (min-width: 900px) {
+  [data-page="index"] .brief-stage {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  [data-page="index"] .brief-media {
+    grid-column: 1 / 8;
+    grid-row: 1;
+  }
+
+  [data-page="index"] .brief-card {
+    grid-column: 6 / 13;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  [data-page="index"] .brief .brief-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
