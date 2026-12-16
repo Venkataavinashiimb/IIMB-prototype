@@ -26,8 +26,78 @@
     $("[data-accr]").innerHTML = `<a href="https://www.efmdglobal.org/" class="accr-i"><img src="assets/img/efmd-equis.png" width="1021" height="737" alt="EQUIS accredited (EFMD)" loading="lazy"><span>EQUIS accredited since 2010; re-accredited in December 2021</span></a>
       <a href="https://globalnetwork.io/" class="accr-i"><img src="assets/img/gnam.png" width="765" height="326" alt="Global Network for Advanced Management" loading="lazy"><span>Member of the Global Network for Advanced Management since 2012</span></a>`;
 
-    /* programmes carousel (after the second design) */
-    $("[data-pc-track]").innerHTML = I.programmes.map(J.progCard).join("");
+    /* programmes: Modern Interactive Programme Explorer (Filterable Pathway Tabs + Grid + Sticky Spotlight) */
+    const pxTabsEl = $("[data-px-tabs]");
+    const pxGridEl = $("[data-px-grid]");
+    const pxSpotEl = $("[data-px-spot]");
+    if (pxGridEl && pxSpotEl && I.programmes.length) {
+      const levels = ["All", ...new Set(I.programmes.map((p) => p.level))];
+      let curLvl = "All";
+      let curProgId = I.programmes[0].id;
+
+      const renderSpot = (p) => {
+        if (!p) return;
+        pxSpotEl.innerHTML = `<div class="px-spot-card">
+          <div class="px-spot-img">${J.img(p.img, { want: 1200, sizes: "(min-width: 960px) 36vw, 100vw", alt: p.name })}
+            <span class="px-spot-badge">${esc(p.short)}</span>
+          </div>
+          <div class="px-spot-body">
+            <p class="px-spot-lvl">${esc(p.level)}${p.duration ? ` · ${esc(p.duration)}` : ""}</p>
+            <h3 class="px-spot-t">${esc(p.name)}</h3>
+            <p class="px-spot-sum">${esc(p.summary)}</p>
+            <a class="px-spot-cta" href="${u.prog(p.id)}"><span>Explore ${esc(p.short)}</span>${icon("arrow")}</a>
+          </div>
+        </div>`;
+      };
+
+      const renderGrid = () => {
+        const list = curLvl === "All" ? I.programmes : I.programmes.filter((p) => p.level === curLvl);
+        if (!list.some((p) => p.id === curProgId)) curProgId = list[0]?.id || "";
+        pxGridEl.innerHTML = list.map((p) => {
+          const on = p.id === curProgId;
+          return `<a class="px-card${on ? " is-active" : ""}" href="${u.prog(p.id)}" data-px-id="${esc(p.id)}">
+            <span class="px-card-top">
+              <span class="px-short">${esc(p.short)}</span>
+              <span class="px-lvl">${esc(p.level)}</span>
+            </span>
+            <span class="px-name">${esc(p.name)}</span>
+            <span class="px-card-foot">
+              <span class="px-dur">${esc(p.duration || p.degree || "")}</span>
+              <span class="px-ar" aria-hidden="true">${icon("arrow")}</span>
+            </span>
+          </a>`;
+        }).join("");
+
+        $$("[data-px-id]", pxGridEl).forEach((card) => {
+          const id = card.dataset.pxId;
+          const activate = () => {
+            if (curProgId === id) return;
+            curProgId = id;
+            $$("[data-px-id]", pxGridEl).forEach((c) => c.classList.toggle("is-active", c.dataset.pxId === id));
+            renderSpot(I.programmes.find((p) => p.id === id));
+          };
+          card.addEventListener("pointerenter", activate);
+          card.addEventListener("focus", activate);
+        });
+        renderSpot(I.programmes.find((p) => p.id === curProgId) || list[0]);
+      };
+
+      if (pxTabsEl) {
+        pxTabsEl.innerHTML = levels.map((lvl) => {
+          const cnt = lvl === "All" ? I.programmes.length : I.programmes.filter((p) => p.level === lvl).length;
+          return `<button type="button" class="px-tab${lvl === curLvl ? " on" : ""}" role="tab" aria-selected="${lvl === curLvl}" data-px-lvl="${esc(lvl)}"><span>${esc(lvl)}</span><em>${cnt}</em></button>`;
+        }).join("");
+        $$("[data-px-lvl]", pxTabsEl).forEach((btn) => btn.addEventListener("click", () => {
+          curLvl = btn.dataset.pxLvl;
+          $$("[data-px-lvl]", pxTabsEl).forEach((b) => { const on = b === btn; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+          renderGrid();
+        }));
+      }
+
+      renderGrid();
+    } else if ($("[data-pc-track]")) {
+      $("[data-pc-track]").innerHTML = I.programmes.map(J.progCard).join("");
+    }
 
     /* insights from our faculty (iimb.ac.in homepage) */
     $("[data-insights]").innerHTML = (I.insights || []).map((x) => { const f = J.fac(x.fac); return `<article class="in2">
