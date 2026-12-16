@@ -89,7 +89,6 @@
     if (monthsEl && ups.length) {
       const now = new Date();
       const todayY = now.getFullYear(), todayM = now.getMonth() + 1, todayD = now.getDate();
-      const todayLabel = `${DAYS_LONG[now.getDay()]}, ${todayD} ${J.monthName(todayM - 1, false)} ${todayY}`;
       const todayIso = `${todayY}-${pad2(todayM)}-${pad2(todayD)}`;
 
       const [y0, m0] = ups[0].start.split("-").map(Number);
@@ -125,11 +124,7 @@
             cells.push(`<span class="cal-day${isToday}">${dNum}</span>`);
           }
         }
-        monthsEl.innerHTML = `<div class="ev-today-bar">
-          <span class="ev-today-dot" aria-hidden="true"></span>
-          <span class="ev-today-txt">Today: <strong>${esc(todayLabel)}</strong></span>
-        </div>
-        <div class="ev-mo-tabs" role="tablist" aria-label="Event months">${months.map((mo, mi) =>
+        monthsEl.innerHTML = `<div class="ev-mo-tabs" role="tablist" aria-label="Event months">${months.map((mo, mi) =>
           `<button type="button" class="ev-mo-tab${mi === activeMo ? " on" : ""}" role="tab" aria-selected="${mi === activeMo}" data-mo-i="${mi}"><span>${J.monthName(mo.m - 1, true)} ${mo.y}</span>${mo.count ? `<em>${mo.count}</em>` : ""}</button>`
         ).join("")}</div>
         <div class="cal-mo-head"><h3 class="cal-mo-h">${J.monthName(m - 1, false)} ${y}</h3></div>
