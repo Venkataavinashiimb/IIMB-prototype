@@ -90,6 +90,7 @@
       const now = new Date();
       const todayY = now.getFullYear(), todayM = now.getMonth() + 1, todayD = now.getDate();
       const todayIso = `${todayY}-${pad2(todayM)}-${pad2(todayD)}`;
+      const todayYm = `${todayY}-${pad2(todayM)}`;
 
       let viewY = todayY, viewM = todayM;
       let activeIdx = -1;
@@ -162,8 +163,9 @@
         const changed = activeIdx !== idx;
         activeIdx = idx;
         if (idx >= 0) {
+          const evYm = ups[idx].start.slice(0, 7);
           const [evY, evM] = ups[idx].start.split("-").map(Number);
-          if (switchMonth && (evY !== viewY || evM !== viewM)) {
+          if (switchMonth && evYm >= todayYm && (evY !== viewY || evM !== viewM)) {
             setMonth(evY, evM);
             renderCalendar();
           } else if (changed) {
