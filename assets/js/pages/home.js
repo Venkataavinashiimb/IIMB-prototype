@@ -41,6 +41,46 @@
       }
     }
 
+    /* closing words: photo-clipped letters + 3D scroll reveal (Design 2) */
+    const cls = $("#cl"), clh = cls && $("h2", cls);
+    if (cls && clh) {
+      const t = clh.textContent.trim();
+      clh.innerHTML = `<span class="vh">${esc(t)}</span><span aria-hidden="true">${t.split(" ").map((w) => `<b>${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}</b>`).join(" ")}</span>`;
+      const cli = $$("i", clh);
+      const paint = () => {
+        const W = clh.offsetWidth, H = Math.max(clh.offsetHeight, W * 0.562);
+        cli.forEach((x) => {
+          let l = 0, top = 0, e = x;
+          while (e && e !== clh) {
+            l += e.offsetLeft; top += e.offsetTop; e = e.offsetParent;
+            if (e && !clh.contains(e)) { l -= clh.offsetLeft; top -= clh.offsetTop; break; }
+          }
+          x.style.backgroundSize = `auto,${W}px ${H}px`;
+          x.style.backgroundPosition = `0 0,${-l}px ${-top - H * 0.12}px`;
+        });
+        clh.classList.add("ph");
+      };
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(paint);
+      addEventListener("resize", paint);
+      if (!J.rm) {
+        const clClamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+        const clSmooth = (x) => x * x * (3 - 2 * x);
+        const tickCl = () => {
+          const r = clh.getBoundingClientRect();
+          if (r.bottom > -60 && r.top < innerHeight + 60) {
+            const q = clClamp((innerHeight - r.top) / (innerHeight * 0.62));
+            cli.forEach((x, i) => {
+              const k = 1 - clSmooth(clClamp(q * 2 - i / cli.length));
+              x.style.opacity = 1 - k;
+              x.style.transform = k ? `translateY(${k * 70}%) translateZ(${k * 260}px) rotateY(${k * 90}deg) rotateX(${-k * 40}deg)` : "none";
+            });
+          }
+          requestAnimationFrame(tickCl);
+        };
+        requestAnimationFrame(tickCl);
+      }
+    }
+
     /* insights from our faculty: modern 3-column academic journal showcase */
     $("[data-insights]").innerHTML = (I.insights || []).map((x) => { const f = J.fac(x.fac); return `<article class="in2">
         <div class="in2-top">

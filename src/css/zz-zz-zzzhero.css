@@ -2398,3 +2398,111 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
 [data-page="index"] .achievements .src a {
   color: var(--white);
 }
+
+/* ---------- 9. Closing Band: "Let our study be enlightening" (Design 2) ---------- */
+[data-page="index"] .cl {
+  --paper: #F2EEE8;
+  --bur: var(--burgundy, #631111);
+  --disp: var(--f-display, "Playfair Display", "Noto Serif Devanagari", Georgia, serif);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--paper);
+  padding: clamp(4rem, 8vw, 8.5rem) 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+[data-page="index"] .cl .vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-page="index"] .cl .dv {
+  font: 600 clamp(1.3rem, 2.2vw, 2.4rem)/1.5 var(--disp);
+  color: var(--red);
+  margin: 0;
+}
+
+[data-page="index"] .cl h2 {
+  font-family: var(--disp);
+  font-weight: 600;
+  margin: 0.12em auto 0.3em;
+  font-size: clamp(3.2rem, 11vw, 13.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  padding-bottom: 0.12em;
+  color: var(--bur);
+  text-wrap: balance;
+  perspective: 900px;
+}
+
+[data-page="index"] .cl h2 b {
+  font-weight: inherit;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+[data-page="index"] .cl h2 i {
+  display: inline-block;
+  font-style: inherit;
+  padding: 0.06em 0.05em 0.2em;
+  margin: -0.06em -0.05em -0.2em;
+  will-change: transform, opacity;
+}
+
+[data-page="index"] .cl h2.ph i {
+  background-image: linear-gradient(rgba(99, 17, 17, 0.8), rgba(99, 17, 17, 0.8)), url(../img/life/gal-courtyard-1600.jpg);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-page="index"] .cl .ht-b {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 0;
+}
+
+[data-page="index"] .cl .b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.3rem;
+  padding: 0 1.6rem;
+  background: linear-gradient(var(--bur), var(--bur)) 0 100%/100% 0 no-repeat var(--red);
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-size 0.45s var(--out), color 0.3s;
+}
+
+[data-page="index"] .cl .b:hover {
+  background-size: 100% 100%;
+}
+
+[data-page="index"] .cl .b .ico {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform 0.4s var(--out);
+}
+
+[data-page="index"] .cl .b:hover .ico {
+  transform: translateX(5px);
+}
+
+[data-page="index"] .cl .b.w {
+  width: auto;
+  margin: 0;
+  background: linear-gradient(var(--bur), var(--bur)) 0 100%/100% 0 no-repeat var(--white);
+  color: var(--red);
+}
+
+[data-page="index"] .cl .b.w:hover {
+  background-size: 100% 100%;
+  color: var(--white);
+}
