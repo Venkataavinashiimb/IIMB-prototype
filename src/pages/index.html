@@ -69,10 +69,15 @@
 
 <section class="section newsroom" aria-labelledby="nr-h">
   <div class="wrap">
-    <div class="cal-head">
-      <h2 class="h1" id="nr-h" data-split>News</h2>
-      <a class="arrow-link" href="news.html"><span>View all news</span><svg class="ico"><use href="#i-arrow"/></svg></a>
+    <div class="nr-head">
+      <div class="nr-head-main">
+        <span class="nr-accent" aria-hidden="true"></span>
+        <h2 class="h1" id="nr-h" data-split>News</h2>
+        <p class="nr-sub" data-fade>Stay updated with the latest from IIM Bangalore — events, achievements and more.</p>
+      </div>
+      <a class="arrow-link nr-all" href="news.html"><span>View all news</span><svg class="ico"><use href="#i-arrow"/></svg></a>
     </div>
+    <div class="nr-tabs" data-nr-tabs role="tablist" aria-label="Filter news by category"></div>
     <div class="nr-grid" data-newsroom></div>
   </div>
 </section>

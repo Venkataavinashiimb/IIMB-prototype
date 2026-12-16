@@ -66,15 +66,44 @@
       <span class="ci-t">${esc(e.title)}</span>
       <span class="ci-h small mute">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span></a></li>`; }).join("");
 
-    /* news: institutional stories only (no alumni, faculty-appointment or student items) */
-    const latest = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 4);
-    /* four equal stories: same photo ratio, same type, same reading line */
-    $("[data-newsroom]").innerHTML = latest.map((n) => `<article class="nr-item">
-      <a class="nr-plate plate" href="${u.story(n.id)}" tabindex="-1" aria-hidden="true">${J.newsImg(n)}</a>
-      <p class="meta mute">${esc(n.category)} · ${J.date(n.date)}</p>
-      <h3 class="nr-t"><a class="draw" href="${u.story(n.id)}">${esc(n.title)}</a></h3>
-      ${n.standfirst ? `<p class="nr-dek">${esc(n.standfirst)}</p>` : ""}
-      <a class="nr-go" href="${u.story(n.id)}" tabindex="-1" aria-hidden="true"><span>Read the story</span>${icon("arrow")}</a></article>`).join("");
+    /* news: institutional stories only (1 featured card + 3 horizontal compact cards + category tabs) */
+    const allNews = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay);
+    const tabsEl = $("[data-nr-tabs]");
+    const newsEl = $("[data-newsroom]");
+    const catsAvail = NEWS_CATS.filter((c) => allNews.some((n) => n.category === c));
+    const renderNews = (cat) => {
+      const pool = (cat === "ALL" ? allNews : allNews.filter((n) => n.category === cat)).slice(0, 4);
+      if (!pool.length || !newsEl) return;
+      const [feat, ...rest] = pool;
+      newsEl.innerHTML = `<a class="nr-feat" href="${u.story(feat.id)}">
+          <span class="nr-feat-img">${J.newsImg(feat)}</span>
+          <span class="nr-feat-shade" aria-hidden="true"></span>
+          <span class="nr-feat-body">
+            <span class="nr-pill">Featured</span>
+            <h3 class="nr-t">${esc(feat.title)}</h3>
+            <span class="nr-feat-foot">
+              <span class="nr-meta">${J.date(feat.date)} &nbsp;·&nbsp; ${esc(feat.category)}</span>
+              <span class="nr-circle" aria-hidden="true">${icon("arrow")}</span>
+            </span>
+          </span>
+        </a>
+        <div class="nr-list">${rest.map((n) => `<a class="nr-row" href="${u.story(n.id)}">
+          <span class="nr-thumb">${J.newsImg(n)}</span>
+          <span class="nr-row-body">
+            <h3 class="nr-t">${esc(n.title)}</h3>
+            <span class="nr-meta">${J.date(n.date)} &nbsp;·&nbsp; ${esc(n.category)}</span>
+          </span>
+        </a>`).join("")}</div>`;
+    };
+    if (tabsEl) {
+      const tabs = [["ALL", "All News"], ...catsAvail.map((c) => [c, c])];
+      tabsEl.innerHTML = tabs.map(([val, lbl], idx) => `<button type="button" class="nr-tab${idx === 0 ? " on" : ""}" role="tab" aria-selected="${idx === 0}" data-nr-cat="${esc(val)}">${esc(lbl)}</button>`).join("");
+      $$("[data-nr-cat]", tabsEl).forEach((b) => b.addEventListener("click", () => {
+        $$("[data-nr-cat]", tabsEl).forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", String(on)); });
+        renderNews(b.dataset.nrCat);
+      }));
+    }
+    renderNews("ALL");
 
     const qsTitle = $(".cover-qs-t");
     if (qsTitle && !qsTitle.dataset.split) {
