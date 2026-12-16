@@ -99,7 +99,7 @@ kbd { font: 600 .72rem/1 var(--f-sans); border: 1px solid currentColor; padding:
 .pc-level { font: 600 .74rem/1 var(--f-sans); letter-spacing: .07em; text-transform: uppercase; color: var(--red); transition: color var(--d-mid); }
 .pc-name { font: 600 1.3rem/1.25 var(--f-display); color: var(--ink); min-height: 2.5em; justify-self: start; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .55s var(--ease); }
 .pc-rule { width: 36px; height: 2px; background: var(--red); transition: background var(--d-mid), width .55s var(--ease); }
-.pc-desc { font-size: .93rem; line-height: 1.5; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: 4.5em; margin-bottom: .2rem; transition: color var(--d-mid); }
+.pc-desc { font-size: .93rem; line-height: 1.5; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: 4.5em; margin-bottom: .2rem; transition: color var(--d-mid); }
 .pc-go { display: inline-flex; align-items: center; gap: .5rem; margin-top: .4rem; font: 650 .82rem/1 var(--f-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); transition: color var(--d-mid); }
 .pc-go .ico { width: 16px; height: 16px; transition: transform .45s var(--ease); }
 /* hover (IIMB minutes): an underline draws under the name and the photograph zooms slightly; no colour fill */

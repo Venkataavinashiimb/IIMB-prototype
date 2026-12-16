@@ -26,7 +26,7 @@
 .tl-dlg .tlx-more { border-top-color: var(--red); }
 
 /* the bottom tag: its list scrolls on its own; the page stays put while the pointer is over it */
-.hang-panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.hang-panel { overscroll-behavior: contain; }
 .hang { overscroll-behavior: contain; }
 /* balanced by tloCols() in about.js: every column ends level */
 .tlo-l.is-cols.is-bal { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1rem; columns: auto; }
