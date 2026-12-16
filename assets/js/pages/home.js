@@ -26,43 +26,64 @@
     $("[data-accr]").innerHTML = `<a href="https://www.efmdglobal.org/" class="accr-i"><img src="assets/img/efmd-equis.png" width="1021" height="737" alt="EQUIS accredited (EFMD)" loading="lazy"><span>EQUIS accredited since 2010; re-accredited in December 2021</span></a>
       <a href="https://globalnetwork.io/" class="accr-i"><img src="assets/img/gnam.png" width="765" height="326" alt="Global Network for Advanced Management" loading="lazy"><span>Member of the Global Network for Advanced Management since 2012</span></a>`;
 
-    /* programmes carousel + "I am" audience chip filter */
-    const AUD_MAP = {
-      school: ["bsc-data-sciences", "bsc-economics", "bba-dbe"],
-      graduate: ["pgp", "pgpba"],
-      professional: ["epgp", "pgpem", "pgppm"],
-      public: ["pgppm", "executive-education"],
-      researcher: ["phd", "nsr-predoc"],
-      organisation: ["executive-education"]
-    };
-    const track = $("[data-pc-track]"), rail = $("[data-pc-rail]"), chips = $$("#pr .chip");
-    const renderProgs = (aud) => {
-      const list = aud && AUD_MAP[aud] ? I.programmes.filter((p) => AUD_MAP[aud].includes(p.id)) : I.programmes;
-      if (!track) return;
-      track.innerHTML = list.map(J.progCard).join("");
-      if (rail) rail.scrollTo({ left: 0, behavior: J.rm ? "auto" : "smooth" });
-      const root = $("#pr");
-      if (root) {
-        const cnt = $("[data-pc-count]", root), fill = $("[data-pc-fill]", root);
-        const prev = $("[data-pc-prev]", root), next = $("[data-pc-next]", root);
-        if (cnt) cnt.textContent = `01 / ${String(list.length).padStart(2, "0")}`;
-        if (fill) fill.style.transform = "scaleX(0.04)";
-        if (prev) prev.disabled = true;
-        if (next && rail) next.disabled = rail.scrollWidth <= rail.clientWidth + 2;
-      }
-      if (J.gsap && !J.rm) {
-        J.gsap.fromTo($$(".pc-card", track), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.05, ease: J.ease, clearProps: "transform,opacity,visibility" });
-      }
-    };
-    if (track) track.innerHTML = I.programmes.map(J.progCard).join("");
-    chips.forEach((c) => {
-      c.addEventListener("click", () => {
-        const active = c.getAttribute("aria-pressed") === "true" ? "" : c.dataset.aud;
-        chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.aud === active)));
-        renderProgs(active);
-        c.scrollIntoView({ block: "nearest", inline: "center", behavior: J.rm ? "auto" : "smooth" });
+    /* programmes: magazine spread with "I am" audience filter + row-by-row reveal */
+    const pr = $("#pr"), pgs = $("#pgs"), pga = $$("#pgs .pg"), chips = $$("#pr .chip");
+    if (pr && pgs && pga.length) {
+      pga.forEach((x, i) => x.style.setProperty("--v", "pg" + i));
+      const calm = J.rm;
+      const pick = (v) => {
+        const run = () => {
+          let n = 0;
+          pga.forEach((x) => {
+            const on = !v || (x.dataset.aud || "").split(" ").includes(v);
+            if (!x.classList.contains("all")) { x.hidden = !on; n += on ? 1 : 0; }
+          });
+          pgs.classList.toggle("few", !!v);
+          pgs.style.setProperty("--n", n);
+          chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.aud === v)));
+          const pgl = $("#pgl");
+          if (pgl) pgl.textContent = v ? n + (n === 1 ? " programme" : " programmes") : "";
+        };
+        const fl = pr.querySelector(".fl"), hd = pr.querySelector(".hd");
+        const y = fl.getBoundingClientRect(), s = hd.getBoundingClientRect().bottom + scrollY - 72;
+        if (y.top < 68 && scrollY > s + 10) {
+          J.lenis ? J.lenis.scrollTo(s, { immediate: true, force: true }) : scrollTo(0, s);
+        }
+        const show = () => {
+          const t = fl.getBoundingClientRect().top;
+          if (t > 68) J.scrollTo(t + scrollY - 64);
+        };
+        if (calm || !document.startViewTransition) { run(); if (v) show(); return; }
+        pga.forEach((x, i) => { x.style.viewTransitionName = "pg" + i; });
+        const vt = document.startViewTransition(run);
+        vt.finished.finally(() => {
+          pga.forEach((x) => { x.style.viewTransitionName = ""; });
+          J.lenis && J.lenis.resize();
+          if (v) show();
+        });
+      };
+      chips.forEach((c) => {
+        c.addEventListener("click", () => {
+          pga.forEach((x) => x.classList.add("in"));
+          pick(c.getAttribute("aria-pressed") === "true" ? "" : c.dataset.aud);
+          c.scrollIntoView({ block: "nearest", inline: "center", behavior: calm ? "auto" : "smooth" });
+        });
       });
-    });
+      if (calm || !("IntersectionObserver" in window)) {
+        pga.forEach((x) => x.classList.add("in"));
+      } else {
+        const pio = new IntersectionObserver((es) => {
+          es.filter((e) => e.isIntersecting)
+            .sort((p, q) => p.boundingClientRect.top - q.boundingClientRect.top || p.boundingClientRect.left - q.boundingClientRect.left)
+            .forEach((e, i) => {
+              e.target.style.setProperty("--d", i * 90 + "ms");
+              e.target.classList.add("in");
+              pio.unobserve(e.target);
+            });
+        }, { threshold: 0.12 });
+        pga.forEach((x) => pio.observe(x));
+      }
+    }
 
     /* insights from our faculty: modern 3-column academic journal showcase */
     $("[data-insights]").innerHTML = (I.insights || []).map((x) => { const f = J.fac(x.fac); return `<article class="in2">
