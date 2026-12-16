@@ -83,11 +83,19 @@
 <section class="section calendar" aria-labelledby="cal-h">
   <div class="wrap">
     <div class="cal-head">
-      <h2 class="h1" id="cal-h" data-split>Events</h2>
+      <div>
+        <h2 class="h1" id="cal-h" data-split>Events</h2>
+        <p class="ev-sub" data-fade>Select a month or hover any highlighted date or event to preview details.</p>
+      </div>
       <a class="arrow-link" href="news.html#events"><span>All events</span><svg class="ico"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="cal-months" data-cal-months></div>
-    <ol class="cal-list" data-cal></ol>
+    <div class="ev-stage">
+      <div class="ev-left">
+        <div class="ev-cal-panel" data-cal-months></div>
+        <div class="ev-spotlight" data-ev-spotlight aria-live="polite"></div>
+      </div>
+      <ol class="cal-list ev-ledger" data-cal></ol>
+    </div>
   </div>
 </section>
 

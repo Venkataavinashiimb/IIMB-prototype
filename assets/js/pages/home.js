@@ -58,32 +58,67 @@
       <p class="fx-credit">Photo: ${esc(J.photo(f.img) ? J.photo(f.img).credit : "")}</p></figure>`).join("");
     fxSetup();
 
-    /* events: 3-month interactive calendar + 6 event cards with bi-directional hover/focus highlight */
+    /* events: Split Interactive Month Calendar + Live Burgundy Spotlight + Chronological Timeline Ledger */
     const ups = I.events.filter((e) => (e.end || e.start) >= J.today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6);
     const calEl = $("[data-cal]");
     const monthsEl = $("[data-cal-months]");
+    const spotEl = $("[data-ev-spotlight]");
+    const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const pad2 = (n) => String(n).padStart(2, "0");
+
     if (calEl) {
       calEl.innerHTML = ups.map((e, i) => {
         const [yy, m, dd] = e.start.split("-");
-        return `<li class="cal-item ev-card kind-${J.slug(e.kind)}${i === 0 ? " is-active" : ""}" data-ev-i="${i}"><a class="ev-link" href="${u.story(e.id)}">
-          <span class="ev-day num">${+dd}</span>
-          <span class="ev-body">
-            <span class="ev-meta">${J.monthName(+m - 1, true)} ${yy} · ${esc(e.kind)}</span>
-            <span class="ev-title">${esc(e.title)}</span>
-            <span class="ev-host">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span>
-          </span></a></li>`;
+        const dow = DAYS_SHORT[new Date(Date.UTC(+yy, +m - 1, +dd)).getUTCDay()];
+        return `<li class="cal-item ev-ledger-row kind-${J.slug(e.kind)}${i === 0 ? " is-active" : ""}" data-ev-i="${i}"><a class="ev-row-link" href="${u.story(e.id)}">
+          <span class="ev-row-date">
+            <span class="ev-row-day">${+dd}</span>
+            <span class="ev-row-mon">${J.monthName(+m - 1, true)}</span>
+            <span class="ev-row-dow">${dow}</span>
+          </span>
+          <span class="ev-row-main">
+            <span class="ev-row-tag">${esc(e.kind)}</span>
+            <span class="ev-row-title">${esc(e.title)}</span>
+            <span class="ev-row-host">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span>
+          </span>
+          <span class="ev-row-go" aria-hidden="true">${icon("arrow")}</span>
+        </a></li>`;
       }).join("");
     }
+
     if (monthsEl && ups.length) {
       const [y0, m0] = ups[0].start.split("-").map(Number);
       const months = [0, 1, 2].map((off) => {
         const d0 = new Date(Date.UTC(y0, m0 - 1 + off, 1));
-        return { y: d0.getUTCFullYear(), m: d0.getUTCMonth() + 1 };
+        const y = d0.getUTCFullYear(), m = d0.getUTCMonth() + 1;
+        const ym = `${y}-${pad2(m)}`;
+        const count = ups.filter((ev) => ev.start.startsWith(ym)).length;
+        return { y, m, ym, count };
       });
-      const pad2 = (n) => String(n).padStart(2, "0");
-      monthsEl.innerHTML = months.map(({ y, m }) => {
+      let activeMo = 0;
+      let activeIdx = 0;
+
+      const renderSpotlight = (idx) => {
+        if (!spotEl || !ups[idx]) return;
+        const ev = ups[idx];
+        const [yy, m, dd] = ev.start.split("-");
+        spotEl.innerHTML = `<a class="ev-spot-link" href="${u.story(ev.id)}">
+          <span class="ev-spot-top">
+            <span class="ev-spot-badge">${+dd} ${J.monthName(+m - 1, true)} ${yy}</span>
+            <span class="ev-spot-kind">${esc(ev.kind)}</span>
+          </span>
+          <span class="ev-spot-title">${esc(ev.title)}</span>
+          <span class="ev-spot-foot">
+            <span class="ev-spot-host">${esc(ev.host)}${ev.end ? " · until " + J.date(ev.end, "dm") : ""}</span>
+            <span class="ev-spot-cta">Details ${icon("arrow")}</span>
+          </span>
+        </a>`;
+      };
+
+      const renderCalendar = () => {
+        const { y, m } = months[activeMo];
         const daysInMo = new Date(Date.UTC(y, m, 0)).getUTCDate();
-        const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // Monday = 0
+        const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
         const cells = [];
         for (let b = 0; b < firstDow; b++) cells.push('<span class="cal-day is-empty" aria-hidden="true"></span>');
         for (let dNum = 1; dNum <= daysInMo; dNum++) {
@@ -94,39 +129,71 @@
           if (startIdx >= 0) {
             const ev = ups[startIdx];
             const hasRange = !!(ev.end && ev.end > ev.start);
-            cells.push(`<a class="cal-day has-ev${hasRange ? " range-start" : ""}${startIdx === 0 ? " is-active" : ""}" href="${u.story(ev.id)}" data-ev-i="${startIdx}" title="${esc(ev.title)}"><span>${dNum}</span></a>`);
+            cells.push(`<a class="cal-day has-ev${hasRange ? " range-start" : ""}${startIdx === activeIdx ? " is-active" : ""}" href="${u.story(ev.id)}" data-ev-i="${startIdx}" title="${esc(ev.title)}"><span>${dNum}</span></a>`);
           } else if (rangeIdx >= 0) {
-            cells.push(`<span class="cal-day in-range${rangeEnd ? " range-end" : ""}" data-ev-range="${rangeIdx}">${dNum}</span>`);
+            cells.push(`<span class="cal-day in-range${rangeEnd ? " range-end" : ""}${rangeIdx === activeIdx ? " is-active" : ""}" data-ev-range="${rangeIdx}">${dNum}</span>`);
           } else {
             cells.push(`<span class="cal-day">${dNum}</span>`);
           }
         }
-        return `<div class="cal-mo">
-          <h3 class="cal-mo-h">${J.monthName(m - 1, false)} ${y}</h3>
-          <div class="cal-wk" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-          <div class="cal-days">${cells.join("")}</div>
-        </div>`;
-      }).join("");
+        monthsEl.innerHTML = `<div class="ev-mo-tabs" role="tablist" aria-label="Event months">${months.map((mo, mi) =>
+          `<button type="button" class="ev-mo-tab${mi === activeMo ? " on" : ""}" role="tab" aria-selected="${mi === activeMo}" data-mo-i="${mi}"><span>${J.monthName(mo.m - 1, true)}</span>${mo.count ? `<em>${mo.count}</em>` : ""}</button>`
+        ).join("")}</div>
+        <div class="cal-mo-head"><h3 class="cal-mo-h">${J.monthName(m - 1, false)} ${y}</h3></div>
+        <div class="cal-wk" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="cal-days">${cells.join("")}</div>`;
 
-      const setActive = (idx) => {
-        $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));
-        $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evRange === idx));
-        $$("[data-ev-i]", calEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));
+        $$("[data-mo-i]", monthsEl).forEach((btn) => btn.addEventListener("click", () => {
+          activeMo = +btn.dataset.moI;
+          const firstInMo = ups.findIndex((ev) => ev.start.startsWith(months[activeMo].ym));
+          if (firstInMo >= 0) activeIdx = firstInMo;
+          renderCalendar();
+          syncRows();
+          renderSpotlight(activeIdx);
+        }));
+        $$("[data-ev-i]", monthsEl).forEach((el) => {
+          const idx = +el.dataset.evI;
+          el.addEventListener("pointerenter", () => setActive(idx, false));
+          el.addEventListener("focus", () => setActive(idx, false));
+        });
+        $$("[data-ev-range]", monthsEl).forEach((el) => {
+          const idx = +el.dataset.evRange;
+          el.addEventListener("pointerenter", () => setActive(idx, false));
+        });
       };
-      $$("[data-ev-i]", monthsEl).forEach((el) => {
-        const idx = +el.dataset.evI;
-        el.addEventListener("pointerenter", () => setActive(idx));
-        el.addEventListener("focus", () => setActive(idx));
-      });
-      $$("[data-ev-range]", monthsEl).forEach((el) => {
-        const idx = +el.dataset.evRange;
-        el.addEventListener("pointerenter", () => setActive(idx));
-      });
-      $$("[data-ev-i]", calEl).forEach((el) => {
-        const idx = +el.dataset.evI;
-        el.addEventListener("pointerenter", () => setActive(idx));
-        el.addEventListener("focusin", () => setActive(idx));
-      });
+
+      const syncRows = () => {
+        if (!calEl) return;
+        $$("[data-ev-i]", calEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === activeIdx));
+      };
+
+      const setActive = (idx, switchMonth = true) => {
+        if (idx < 0 || idx >= ups.length) return;
+        const changed = activeIdx !== idx;
+        activeIdx = idx;
+        const evYm = ups[idx].start.slice(0, 7);
+        const moIdx = months.findIndex((mo) => mo.ym === evYm);
+        if (switchMonth && moIdx >= 0 && moIdx !== activeMo) {
+          activeMo = moIdx;
+          renderCalendar();
+        } else if (changed) {
+          $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));
+          $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evRange === idx));
+        }
+        syncRows();
+        renderSpotlight(idx);
+      };
+
+      if (calEl) {
+        $$("[data-ev-i]", calEl).forEach((el) => {
+          const idx = +el.dataset.evI;
+          el.addEventListener("pointerenter", () => setActive(idx, true));
+          el.addEventListener("focusin", () => setActive(idx, true));
+        });
+      }
+
+      renderCalendar();
+      renderSpotlight(0);
     }
 
     /* news: institutional stories only (1 featured card + 3 horizontal compact cards with full title & Read more) */
