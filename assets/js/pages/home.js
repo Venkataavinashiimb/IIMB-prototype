@@ -191,33 +191,49 @@
       renderCalendar();
     }
 
-    /* news: institutional stories only (1 featured card + 3 horizontal compact cards with full title & Read more) */
+    /* news: Modern Asymmetric Editorial Bento Grid (Lead Full-Bleed + Deep Burgundy Feature + 2 Horizontal Split Cards) */
     const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 4);
     const newsEl = $("[data-newsroom]");
     if (pool.length && newsEl) {
-      const [feat, ...rest] = pool;
-      newsEl.innerHTML = `<a class="nr-feat" href="${u.story(feat.id)}">
-          <span class="nr-feat-img">${J.newsImg(feat)}</span>
-          <span class="nr-feat-shade" aria-hidden="true"></span>
-          <span class="nr-feat-body">
-            <span class="nr-pill">Featured</span>
-            <h3 class="nr-t">${esc(feat.title)}</h3>
-            <span class="nr-feat-foot">
-              <span class="nr-meta">${J.date(feat.date)} &nbsp;·&nbsp; ${esc(feat.category)}</span>
-              <span class="nr-more nr-more-light">Read more ${icon("arrow")}</span>
+      const [lead, second, ...others] = pool;
+      const cards = [];
+      if (lead) {
+        cards.push(`<a class="nr-bento-lead" href="${u.story(lead.id)}">
+          <span class="nr-bento-img">${J.newsImg(lead)}</span>
+          <span class="nr-bento-shade" aria-hidden="true"></span>
+          <span class="nr-bento-body">
+            <span class="nr-bento-pills">
+              <span class="nr-pill-glass">${esc(lead.category)}</span>
+              <span class="nr-bento-date">${J.date(lead.date)}</span>
             </span>
+            <h3 class="nr-t">${esc(lead.title)}</h3>
+            ${lead.standfirst ? `<p class="nr-dek">${esc(lead.standfirst)}</p>` : ""}
+            <span class="nr-more nr-more-light">Read article ${icon("arrow")}</span>
           </span>
-        </a>
-        <div class="nr-list">${rest.map((n) => `<a class="nr-row" href="${u.story(n.id)}">
-          <span class="nr-thumb">${J.newsImg(n)}</span>
-          <span class="nr-row-body">
+        </a>`);
+      }
+      if (second) {
+        cards.push(`<a class="nr-bento-burgundy" href="${u.story(second.id)}">
+          <span class="nr-bento-top-img">${J.newsImg(second)}</span>
+          <span class="nr-bento-burg-body">
+            <span class="nr-bento-kicker">${esc(second.category)} · ${J.date(second.date)}</span>
+            <h3 class="nr-t">${esc(second.title)}</h3>
+            ${second.standfirst ? `<p class="nr-dek">${esc(second.standfirst)}</p>` : ""}
+            <span class="nr-more nr-more-gold">Read more ${icon("arrow")}</span>
+          </span>
+        </a>`);
+      }
+      others.forEach((n) => {
+        cards.push(`<a class="nr-bento-split" href="${u.story(n.id)}">
+          <span class="nr-bento-split-img">${J.newsImg(n)}</span>
+          <span class="nr-bento-split-body">
+            <span class="nr-bento-kicker">${esc(n.category)} · ${J.date(n.date)}</span>
             <h3 class="nr-t">${esc(n.title)}</h3>
-            <span class="nr-row-foot">
-              <span class="nr-meta">${J.date(n.date)} &nbsp;·&nbsp; ${esc(n.category)}</span>
-              <span class="nr-more">Read more ${icon("arrow")}</span>
-            </span>
+            <span class="nr-more">Read more ${icon("arrow")}</span>
           </span>
-        </a>`).join("")}</div>`;
+        </a>`);
+      });
+      newsEl.innerHTML = cards.join("");
     }
 
     const qsTitle = $(".cover-qs-t");
