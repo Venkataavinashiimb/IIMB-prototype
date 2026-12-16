@@ -4,10 +4,6 @@
   const NEWS_CATS = ["Rankings", "Research", "Programmes", "Partnerships", "Centres", "Institution"]; // institutional news only
   
   function render() {
-    /* finder */
-    const sel = $("[data-aud]");
-    if (sel) { sel.innerHTML = I.audiences.map((a) => `<option value="${a.id}">${esc(a.t)}</option>`).join(""); sel.value = "graduate"; }
-
     /* the institution in brief: the official overview and vision, shown in full */
     $("[data-brief]").textContent = `${I.about.overview[0]} ${I.about.overview[1]}`;
     $("[data-brief-src]").innerHTML = `From ${J.srcLink("about", "About IIMB")}, the official site.`;
