@@ -58,13 +58,76 @@
       <p class="fx-credit">Photo: ${esc(J.photo(f.img) ? J.photo(f.img).credit : "")}</p></figure>`).join("");
     fxSetup();
 
-    /* events */
+    /* events: 3-month interactive calendar + 6 event cards with bi-directional hover/focus highlight */
     const ups = I.events.filter((e) => (e.end || e.start) >= J.today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6);
-    $("[data-cal]").innerHTML = ups.map((e) => { const [, m, dd] = e.start.split("-"); return `<li class="cal-item kind-${J.slug(e.kind)}"><a href="${u.story(e.id)}">
-      <span class="ci-date"><span class="ci-day num">${+dd}</span><span class="ci-mon">${J.monthName(+m - 1, true)} ${e.start.slice(0, 4)}</span></span>
-      <span class="ci-kind tag">${esc(e.kind)}</span>
-      <span class="ci-t">${esc(e.title)}</span>
-      <span class="ci-h small mute">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span></a></li>`; }).join("");
+    const calEl = $("[data-cal]");
+    const monthsEl = $("[data-cal-months]");
+    if (calEl) {
+      calEl.innerHTML = ups.map((e, i) => {
+        const [yy, m, dd] = e.start.split("-");
+        return `<li class="cal-item kind-${J.slug(e.kind)}${i === 0 ? " is-active" : ""}" data-ev-i="${i}"><a href="${u.story(e.id)}">
+          <span class="ci-day num">${+dd}</span>
+          <span class="ci-body">
+            <span class="ci-meta">${J.monthName(+m - 1, true)} ${yy}, ${esc(e.kind)}</span>
+            <span class="ci-t">${esc(e.title)}</span>
+            <span class="ci-h">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span>
+          </span></a></li>`;
+      }).join("");
+    }
+    if (monthsEl && ups.length) {
+      const [y0, m0] = ups[0].start.split("-").map(Number);
+      const months = [0, 1, 2].map((off) => {
+        const d0 = new Date(Date.UTC(y0, m0 - 1 + off, 1));
+        return { y: d0.getUTCFullYear(), m: d0.getUTCMonth() + 1 };
+      });
+      const pad2 = (n) => String(n).padStart(2, "0");
+      monthsEl.innerHTML = months.map(({ y, m }) => {
+        const daysInMo = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // Monday = 0
+        const cells = [];
+        for (let b = 0; b < firstDow; b++) cells.push('<span class="cal-day is-empty" aria-hidden="true"></span>');
+        for (let dNum = 1; dNum <= daysInMo; dNum++) {
+          const iso = `${y}-${pad2(m)}-${pad2(dNum)}`;
+          const startIdx = ups.findIndex((ev) => ev.start === iso);
+          const rangeIdx = ups.findIndex((ev) => ev.end && iso > ev.start && iso <= ev.end);
+          const rangeEnd = rangeIdx >= 0 && ups[rangeIdx].end === iso;
+          if (startIdx >= 0) {
+            const ev = ups[startIdx];
+            const hasRange = !!(ev.end && ev.end > ev.start);
+            cells.push(`<a class="cal-day has-ev${hasRange ? " range-start" : ""}${startIdx === 0 ? " is-active" : ""}" href="${u.story(ev.id)}" data-ev-i="${startIdx}" title="${esc(ev.title)}"><span>${dNum}</span></a>`);
+          } else if (rangeIdx >= 0) {
+            cells.push(`<span class="cal-day in-range${rangeEnd ? " range-end" : ""}" data-ev-range="${rangeIdx}">${dNum}</span>`);
+          } else {
+            cells.push(`<span class="cal-day">${dNum}</span>`);
+          }
+        }
+        return `<div class="cal-mo">
+          <h3 class="cal-mo-h">${J.monthName(m - 1, false)} ${y}</h3>
+          <div class="cal-wk" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+          <div class="cal-days">${cells.join("")}</div>
+        </div>`;
+      }).join("");
+
+      const setActive = (idx) => {
+        $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));
+        $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evRange === idx));
+        $$("[data-ev-i]", calEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));
+      };
+      $$("[data-ev-i]", monthsEl).forEach((el) => {
+        const idx = +el.dataset.evI;
+        el.addEventListener("pointerenter", () => setActive(idx));
+        el.addEventListener("focus", () => setActive(idx));
+      });
+      $$("[data-ev-range]", monthsEl).forEach((el) => {
+        const idx = +el.dataset.evRange;
+        el.addEventListener("pointerenter", () => setActive(idx));
+      });
+      $$("[data-ev-i]", calEl).forEach((el) => {
+        const idx = +el.dataset.evI;
+        el.addEventListener("pointerenter", () => setActive(idx));
+        el.addEventListener("focusin", () => setActive(idx));
+      });
+    }
 
     /* news: institutional stories only (1 featured card + 3 horizontal compact cards with full title & Read more) */
     const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 4);
