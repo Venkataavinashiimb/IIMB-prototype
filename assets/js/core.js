@@ -776,27 +776,70 @@
       const cnt = J.$("[data-pc-count]", root); if (cnt) cnt.textContent = `${String(Math.min(cards.length, 1 + Math.round(p * (cards.length - 1)))).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")}`;
       if (prev) prev.disabled = p < 0.01; if (next) next.disabled = p > 0.99;
     };
-    const go = (dir) => {
-      rail.scrollBy({ left: dir * step(), behavior: J.rm ? "auto" : "smooth" });
+    let targetLeft = 0, rafId = 0, lastT = 0, snapTimer = 0;
+    const stopAnim = () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } if (snapTimer) { clearTimeout(snapTimer); snapTimer = 0; } };
+    const smoothTo = (dest) => {
+      const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      targetLeft = Math.max(0, Math.min(max, dest));
+      if (J.rm) { stopAnim(); rail.scrollLeft = targetLeft; return; }
+      if (rafId) return;
+      lastT = performance.now();
+      const tick = (now) => {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+        lastT = now;
+        const diff = targetLeft - rail.scrollLeft;
+        if (Math.abs(diff) < 0.6) { rail.scrollLeft = targetLeft; rafId = 0; return; }
+        rail.scrollLeft += diff * (1 - Math.exp(-10 * dt));
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
     };
-    prev && prev.addEventListener("click", () => go(-1));
-    next && next.addEventListener("click", () => go(1));
+    const stepCard = (dir) => {
+      const s = step(), max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      const base = rafId ? targetLeft : rail.scrollLeft;
+      const curIdx = dir > 0 ? Math.floor((base + 4) / s) : Math.ceil((base - 4) / s);
+      smoothTo(Math.max(0, Math.min(max, (curIdx + dir) * s)));
+    };
+    prev && prev.addEventListener("click", () => stepCard(-1));
+    next && next.addEventListener("click", () => stepCard(1));
+    let dragDown = false, dragX = 0, dragMoved = false;
+    rail.addEventListener("pointerdown", (e) => {
+      stopAnim();
+      if (e.pointerType === "mouse") { dragDown = true; dragX = e.clientX; dragMoved = false; }
+    });
+    addEventListener("pointermove", (e) => { if (dragDown && Math.abs(e.clientX - dragX) > 4) dragMoved = true; });
+    addEventListener("pointerup", () => {
+      if (!dragDown) return;
+      dragDown = false;
+      if (!dragMoved) return;
+      const s = step();
+      smoothTo(Math.round(rail.scrollLeft / s) * s);
+    });
     rail.setAttribute("data-lenis-prevent", "");
     rail.addEventListener("wheel", (e) => {
       const max = rail.scrollWidth - rail.clientWidth;
       if (max <= 2) return;
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         e.stopPropagation();
+        if (snapTimer) clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => { const s = step(); smoothTo(Math.round(rail.scrollLeft / s) * s); }, 150);
         return;
       }
       const scale = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? rail.clientWidth : 1;
       const dy = e.deltaY * scale;
-      const canFwd = dy > 0 && rail.scrollLeft < max - 2;
-      const canBack = dy < 0 && rail.scrollLeft > 2;
+      const cur = rafId ? targetLeft : rail.scrollLeft;
+      const canFwd = dy > 0 && cur < max - 2;
+      const canBack = dy < 0 && cur > 2;
       if (canFwd || canBack) {
         e.preventDefault();
         e.stopPropagation();
-        rail.scrollLeft += dy * 1.35;
+        if (Math.abs(dy) >= 40) {
+          stepCard(dy > 0 ? 1 : -1);
+        } else {
+          smoothTo(cur + dy * 1.4);
+          if (snapTimer) clearTimeout(snapTimer);
+          snapTimer = setTimeout(() => { const s = step(); smoothTo(Math.round(targetLeft / s) * s); }, 150);
+        }
       }
     }, { passive: false });
     rail.addEventListener("scroll", () => requestAnimationFrame(() => setProgress(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth))), { passive: true });
