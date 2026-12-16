@@ -58,12 +58,12 @@
       <p class="fx-credit">Photo: ${esc(J.photo(f.img) ? J.photo(f.img).credit : "")}</p></figure>`).join("");
     fxSetup();
 
-    /* events: Split Interactive Month Calendar + Live Burgundy Spotlight + Chronological Timeline Ledger */
+    /* events: Interactive Month Calendar (with live current day/date/year) + Red-Highlight Timeline Ledger */
     const ups = I.events.filter((e) => (e.end || e.start) >= J.today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6);
     const calEl = $("[data-cal]");
     const monthsEl = $("[data-cal-months]");
-    const spotEl = $("[data-ev-spotlight]");
     const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const DAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const pad2 = (n) => String(n).padStart(2, "0");
 
     if (calEl) {
@@ -87,6 +87,11 @@
     }
 
     if (monthsEl && ups.length) {
+      const now = new Date();
+      const todayY = now.getFullYear(), todayM = now.getMonth() + 1, todayD = now.getDate();
+      const todayLabel = `${DAYS_LONG[now.getDay()]}, ${todayD} ${J.monthName(todayM - 1, false)} ${todayY}`;
+      const todayIso = `${todayY}-${pad2(todayM)}-${pad2(todayD)}`;
+
       const [y0, m0] = ups[0].start.split("-").map(Number);
       const months = [0, 1, 2].map((off) => {
         const d0 = new Date(Date.UTC(y0, m0 - 1 + off, 1));
@@ -98,23 +103,6 @@
       let activeMo = 0;
       let activeIdx = 0;
 
-      const renderSpotlight = (idx) => {
-        if (!spotEl || !ups[idx]) return;
-        const ev = ups[idx];
-        const [yy, m, dd] = ev.start.split("-");
-        spotEl.innerHTML = `<a class="ev-spot-link" href="${u.story(ev.id)}">
-          <span class="ev-spot-top">
-            <span class="ev-spot-badge">${+dd} ${J.monthName(+m - 1, true)} ${yy}</span>
-            <span class="ev-spot-kind">${esc(ev.kind)}</span>
-          </span>
-          <span class="ev-spot-title">${esc(ev.title)}</span>
-          <span class="ev-spot-foot">
-            <span class="ev-spot-host">${esc(ev.host)}${ev.end ? " · until " + J.date(ev.end, "dm") : ""}</span>
-            <span class="ev-spot-cta">Details ${icon("arrow")}</span>
-          </span>
-        </a>`;
-      };
-
       const renderCalendar = () => {
         const { y, m } = months[activeMo];
         const daysInMo = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -123,21 +111,26 @@
         for (let b = 0; b < firstDow; b++) cells.push('<span class="cal-day is-empty" aria-hidden="true"></span>');
         for (let dNum = 1; dNum <= daysInMo; dNum++) {
           const iso = `${y}-${pad2(m)}-${pad2(dNum)}`;
+          const isToday = iso === todayIso ? " is-today" : "";
           const startIdx = ups.findIndex((ev) => ev.start === iso);
           const rangeIdx = ups.findIndex((ev) => ev.end && iso > ev.start && iso <= ev.end);
           const rangeEnd = rangeIdx >= 0 && ups[rangeIdx].end === iso;
           if (startIdx >= 0) {
             const ev = ups[startIdx];
             const hasRange = !!(ev.end && ev.end > ev.start);
-            cells.push(`<a class="cal-day has-ev${hasRange ? " range-start" : ""}${startIdx === activeIdx ? " is-active" : ""}" href="${u.story(ev.id)}" data-ev-i="${startIdx}" title="${esc(ev.title)}"><span>${dNum}</span></a>`);
+            cells.push(`<a class="cal-day has-ev${hasRange ? " range-start" : ""}${isToday}${startIdx === activeIdx ? " is-active" : ""}" href="${u.story(ev.id)}" data-ev-i="${startIdx}" title="${esc(ev.title)}"><span>${dNum}</span></a>`);
           } else if (rangeIdx >= 0) {
-            cells.push(`<span class="cal-day in-range${rangeEnd ? " range-end" : ""}${rangeIdx === activeIdx ? " is-active" : ""}" data-ev-range="${rangeIdx}">${dNum}</span>`);
+            cells.push(`<span class="cal-day in-range${rangeEnd ? " range-end" : ""}${isToday}${rangeIdx === activeIdx ? " is-active" : ""}" data-ev-range="${rangeIdx}">${dNum}</span>`);
           } else {
-            cells.push(`<span class="cal-day">${dNum}</span>`);
+            cells.push(`<span class="cal-day${isToday}">${dNum}</span>`);
           }
         }
-        monthsEl.innerHTML = `<div class="ev-mo-tabs" role="tablist" aria-label="Event months">${months.map((mo, mi) =>
-          `<button type="button" class="ev-mo-tab${mi === activeMo ? " on" : ""}" role="tab" aria-selected="${mi === activeMo}" data-mo-i="${mi}"><span>${J.monthName(mo.m - 1, true)}</span>${mo.count ? `<em>${mo.count}</em>` : ""}</button>`
+        monthsEl.innerHTML = `<div class="ev-today-bar">
+          <span class="ev-today-dot" aria-hidden="true"></span>
+          <span class="ev-today-txt">Today: <strong>${esc(todayLabel)}</strong></span>
+        </div>
+        <div class="ev-mo-tabs" role="tablist" aria-label="Event months">${months.map((mo, mi) =>
+          `<button type="button" class="ev-mo-tab${mi === activeMo ? " on" : ""}" role="tab" aria-selected="${mi === activeMo}" data-mo-i="${mi}"><span>${J.monthName(mo.m - 1, true)} ${mo.y}</span>${mo.count ? `<em>${mo.count}</em>` : ""}</button>`
         ).join("")}</div>
         <div class="cal-mo-head"><h3 class="cal-mo-h">${J.monthName(m - 1, false)} ${y}</h3></div>
         <div class="cal-wk" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
@@ -149,7 +142,6 @@
           if (firstInMo >= 0) activeIdx = firstInMo;
           renderCalendar();
           syncRows();
-          renderSpotlight(activeIdx);
         }));
         $$("[data-ev-i]", monthsEl).forEach((el) => {
           const idx = +el.dataset.evI;
@@ -181,7 +173,6 @@
           $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evRange === idx));
         }
         syncRows();
-        renderSpotlight(idx);
       };
 
       if (calEl) {
@@ -193,7 +184,6 @@
       }
 
       renderCalendar();
-      renderSpotlight(0);
     }
 
     /* news: institutional stories only (1 featured card + 3 horizontal compact cards with full title & Read more) */
