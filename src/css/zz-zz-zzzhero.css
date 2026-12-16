@@ -852,46 +852,47 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
 [data-page="index"] .brief-card {
   position: relative;
   z-index: 2;
-  background: var(--white);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
   border-radius: 12px;
-  padding: clamp(1.6rem, 3.5vw, 3rem) clamp(1.4rem, 3.8vw, 3.2rem);
-  margin: -2.2rem 0.65rem 0;
-  box-shadow: 0 24px 52px -22px rgba(20, 20, 20, 0.18);
+  padding: clamp(1.35rem, 2.2vw, 2rem) clamp(1.4rem, 2.4vw, 2.15rem);
+  margin: -2rem 0.65rem 0;
+  box-shadow: 0 22px 48px -20px rgba(20, 20, 20, 0.18);
 }
 
 [data-page="index"] .brief .brief-h {
-  margin: 0 0 1.1rem;
-  max-width: 11ch;
-  font: 700 clamp(2rem, 1.35rem + 2.1vw, 3.2rem)/1.06 var(--f-display);
+  margin: 0 0 0.85rem;
+  max-width: 14ch;
+  font: 700 clamp(1.5rem, 1.15rem + 1.15vw, 2.15rem)/1.12 var(--f-display);
   color: var(--burgundy);
 }
 
 [data-page="index"] .brief .brief-text {
   display: grid;
-  gap: 0.9rem;
+  gap: 0.7rem;
   justify-items: start;
 }
 
 [data-page="index"] .brief .brief-p {
   margin: 0;
-  max-width: 52ch;
-  font: 400 clamp(0.95rem, 0.9rem + 0.18vw, 1.04rem)/1.65 var(--f-sans);
+  max-width: 44ch;
+  font: 400 clamp(0.86rem, 0.82rem + 0.14vw, 0.94rem)/1.58 var(--f-sans);
   letter-spacing: 0;
   color: var(--ink-2);
 }
 
 [data-page="index"] .brief .src {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--mute);
 }
 
 [data-page="index"] .brief .arrow-link {
-  margin-top: 0.5rem;
-  padding-bottom: 0.35rem;
+  margin-top: 0.35rem;
+  padding-bottom: 0.3rem;
   border-bottom: 1px solid rgba(166, 26, 28, 0.35);
   color: var(--burgundy);
-  font-size: 0.9rem;
+  font-size: 0.84rem;
 }
 
 [data-page="index"] .brief .arrow-link:hover {
@@ -912,12 +913,13 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
   }
 
   [data-page="index"] .brief-media {
-    grid-column: 1 / 8;
+    grid-column: 1 / 10;
     grid-row: 1;
+    min-height: 440px;
   }
 
   [data-page="index"] .brief-card {
-    grid-column: 6 / 13;
+    grid-column: 8 / 13;
     grid-row: 1;
     margin: 0;
   }
