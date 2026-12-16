@@ -26,10 +26,50 @@
     $("[data-accr]").innerHTML = `<a href="https://www.efmdglobal.org/" class="accr-i"><img src="assets/img/efmd-equis.png" width="1021" height="737" alt="EQUIS accredited (EFMD)" loading="lazy"><span>EQUIS accredited since 2010; re-accredited in December 2021</span></a>
       <a href="https://globalnetwork.io/" class="accr-i"><img src="assets/img/gnam.png" width="765" height="326" alt="Global Network for Advanced Management" loading="lazy"><span>Member of the Global Network for Advanced Management since 2012</span></a>`;
 
-    /* programmes: magazine spread row-by-row reveal */
-    const pga = $$("#pgs .pg");
-    if (pga.length) {
-      if (J.rm || !("IntersectionObserver" in window)) {
+    /* programmes: magazine spread with "I am" audience filter + row-by-row reveal */
+    const pr = $("#pr"), pgs = $("#pgs"), pga = $$("#pgs .pg"), chips = $$("#pr .chip");
+    if (pr && pgs && pga.length) {
+      pga.forEach((x, i) => x.style.setProperty("--v", "pg" + i));
+      const calm = J.rm;
+      const pick = (v) => {
+        const run = () => {
+          let n = 0;
+          pga.forEach((x) => {
+            const on = !v || (x.dataset.aud || "").split(" ").includes(v);
+            if (!x.classList.contains("all")) { x.hidden = !on; n += on ? 1 : 0; }
+          });
+          pgs.classList.toggle("few", !!v);
+          pgs.style.setProperty("--n", n);
+          chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.aud === v)));
+          const pgl = $("#pgl");
+          if (pgl) pgl.textContent = v ? n + (n === 1 ? " programme" : " programmes") : "";
+        };
+        const fl = pr.querySelector(".fl"), hd = pr.querySelector(".hd");
+        const y = fl.getBoundingClientRect(), s = hd.getBoundingClientRect().bottom + scrollY - 72;
+        if (y.top < 68 && scrollY > s + 10) {
+          J.lenis ? J.lenis.scrollTo(s, { immediate: true, force: true }) : scrollTo(0, s);
+        }
+        const show = () => {
+          const t = fl.getBoundingClientRect().top;
+          if (t > 68) J.scrollTo(t + scrollY - 64);
+        };
+        if (calm || !document.startViewTransition) { run(); if (v) show(); return; }
+        pga.forEach((x, i) => { x.style.viewTransitionName = "pg" + i; });
+        const vt = document.startViewTransition(run);
+        vt.finished.finally(() => {
+          pga.forEach((x) => { x.style.viewTransitionName = ""; });
+          J.lenis && J.lenis.resize();
+          if (v) show();
+        });
+      };
+      chips.forEach((c) => {
+        c.addEventListener("click", () => {
+          pga.forEach((x) => x.classList.add("in"));
+          pick(c.getAttribute("aria-pressed") === "true" ? "" : c.dataset.aud);
+          c.scrollIntoView({ block: "nearest", inline: "center", behavior: calm ? "auto" : "smooth" });
+        });
+      });
+      if (calm || !("IntersectionObserver" in window)) {
         pga.forEach((x) => x.classList.add("in"));
       } else {
         const pio = new IntersectionObserver((es) => {
