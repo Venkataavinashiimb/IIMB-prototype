@@ -781,6 +781,7 @@
     };
     prev && prev.addEventListener("click", () => go(-1));
     next && next.addEventListener("click", () => go(1));
+    rail.setAttribute("data-lenis-prevent", "");
     rail.addEventListener("wheel", (e) => {
       const max = rail.scrollWidth - rail.clientWidth;
       if (max <= 2) return;
@@ -788,13 +789,14 @@
         e.stopPropagation();
         return;
       }
-      const dy = e.deltaY;
+      const scale = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? rail.clientWidth : 1;
+      const dy = e.deltaY * scale;
       const canFwd = dy > 0 && rail.scrollLeft < max - 2;
       const canBack = dy < 0 && rail.scrollLeft > 2;
       if (canFwd || canBack) {
         e.preventDefault();
         e.stopPropagation();
-        rail.scrollLeft += dy;
+        rail.scrollLeft += dy * 1.35;
       }
     }, { passive: false });
     rail.addEventListener("scroll", () => requestAnimationFrame(() => setProgress(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth))), { passive: true });

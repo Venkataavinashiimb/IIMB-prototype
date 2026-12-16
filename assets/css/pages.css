@@ -11404,6 +11404,10 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
 }
 
 /* ---------- 6. Explore Our Programmes: Original Carousel with Refined Card Shape ---------- */
+[data-page="index"] .prog-sec .pc-rail {
+  scroll-snap-type: none;
+}
+
 [data-page="index"] .prog-sec .pc-card a {
   border-radius: 14px;
   overflow: hidden;
