@@ -58,16 +58,20 @@
       <p class="fx-credit">Photo: ${esc(J.photo(f.img) ? J.photo(f.img).credit : "")}</p></figure>`).join("");
     fxSetup();
 
-    /* events: Interactive Month Calendar (with live current day/date/year) + Red-Highlight Timeline Ledger */
-    const ups = I.events.filter((e) => (e.end || e.start) >= J.today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6);
+    /* events: Interactive Month Calendar (with live current day/date/year) + Red-Highlight Timeline Ledger (up to 5 non-past events) */
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const now = new Date();
+    const todayY = now.getFullYear(), todayM = now.getMonth() + 1, todayD = now.getDate();
+    const todayIso = `${todayY}-${pad2(todayM)}-${pad2(todayD)}`;
+    const todayYm = `${todayY}-${pad2(todayM)}`;
+
+    const ups = I.events.filter((e) => (e.end || e.start) >= todayIso).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 5);
     const calEl = $("[data-cal]");
     const monthsEl = $("[data-cal-months]");
     const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const DAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const pad2 = (n) => String(n).padStart(2, "0");
 
     if (calEl) {
-      calEl.innerHTML = ups.map((e, i) => {
+      calEl.innerHTML = ups.length ? ups.map((e, i) => {
         const [yy, m, dd] = e.start.split("-");
         const dow = DAYS_SHORT[new Date(Date.UTC(+yy, +m - 1, +dd)).getUTCDay()];
         return `<li class="cal-item ev-ledger-row kind-${J.slug(e.kind)}" data-ev-i="${i}"><a class="ev-row-link" href="${u.story(e.id)}">
@@ -83,15 +87,10 @@
           </span>
           <span class="ev-row-go" aria-hidden="true">${icon("arrow")}</span>
         </a></li>`;
-      }).join("");
+      }).join("") : `<li class="cal-item ev-ledger-row"><div class="ev-row-link"><span class="ev-row-main"><span class="ev-row-title">No upcoming events scheduled.</span></span></div></li>`;
     }
 
-    if (monthsEl && ups.length) {
-      const now = new Date();
-      const todayY = now.getFullYear(), todayM = now.getMonth() + 1, todayD = now.getDate();
-      const todayIso = `${todayY}-${pad2(todayM)}-${pad2(todayD)}`;
-      const todayYm = `${todayY}-${pad2(todayM)}`;
-
+    if (monthsEl) {
       let viewY = todayY, viewM = todayM;
       let activeIdx = -1;
 
