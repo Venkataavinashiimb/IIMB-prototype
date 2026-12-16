@@ -29,12 +29,16 @@
     /* programmes carousel (after the second design) */
     $("[data-pc-track]").innerHTML = I.programmes.map(J.progCard).join("");
 
-    /* insights from our faculty (iimb.ac.in homepage) */
+    /* insights from our faculty: modern 3-column academic journal showcase */
     $("[data-insights]").innerHTML = (I.insights || []).map((x) => { const f = J.fac(x.fac); return `<article class="in2">
-        <a class="in2-img" href="${x.u}" tabindex="-1" aria-hidden="true">${f ? J.face(f.id) : ""}</a>
-        <p class="in2-meta"><span class="in2-tag">Journal article</span><span class="in2-j">${esc(x.journal)}</span></p>
+        <div class="in2-top">
+          <a class="in2-img" href="${f ? u.person(f.id) : x.u}" tabindex="-1" aria-hidden="true">${f ? J.face(f.id) : ""}</a>
+          <div class="in2-author">
+            ${f ? `<p class="in2-by"><a class="ulink" href="${u.person(f.id)}">Prof. ${esc(f.name)}</a></p>` : ""}
+            <p class="in2-meta"><span class="in2-tag">Journal article</span> · <span class="in2-j">${esc(x.journal)}</span></p>
+          </div>
+        </div>
         <h3 class="in2-t"><a href="${x.u}"><span>${esc(x.t)}</span></a></h3>
-        ${f ? `<p class="in2-by">By <a class="ulink" href="${u.person(f.id)}">Prof. ${esc(f.name)}</a></p>` : ""}
         <a class="in2-go" href="${x.u}" aria-label="Read on iimb.ac.in: ${esc(x.t)}"><span>Read on iimb.ac.in</span>${icon("arrow-up")}</a>
       </article>`; }).join("");
 
