@@ -98,11 +98,18 @@
         const count = ups.filter((ev) => ev.start.startsWith(ym)).length;
         return { y, m, ym, count };
       });
-      let activeMo = 0;
+      let viewY = todayY, viewM = todayM;
       let activeIdx = -1;
 
+      const setMonth = (y, m) => {
+        const d0 = new Date(Date.UTC(y, m - 1, 1));
+        viewY = d0.getUTCFullYear();
+        viewM = d0.getUTCMonth() + 1;
+      };
+
       const renderCalendar = () => {
-        const { y, m } = months[activeMo];
+        const y = viewY, m = viewM;
+        const viewYm = `${y}-${pad2(m)}`;
         const daysInMo = new Date(Date.UTC(y, m, 0)).getUTCDate();
         const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
         const cells = [];
@@ -124,14 +131,27 @@
           }
         }
         monthsEl.innerHTML = `<div class="ev-mo-tabs" role="tablist" aria-label="Event months">${months.map((mo, mi) =>
-          `<button type="button" class="ev-mo-tab${mi === activeMo ? " on" : ""}" role="tab" aria-selected="${mi === activeMo}" data-mo-i="${mi}"><span>${J.monthName(mo.m - 1, true)} ${mo.y}</span>${mo.count ? `<em>${mo.count}</em>` : ""}</button>`
+          `<button type="button" class="ev-mo-tab${mo.ym === viewYm ? " on" : ""}" role="tab" aria-selected="${mo.ym === viewYm}" data-mo-i="${mi}"><span>${J.monthName(mo.m - 1, true)} ${mo.y}</span>${mo.count ? `<em>${mo.count}</em>` : ""}</button>`
         ).join("")}</div>
-        <div class="cal-mo-head"><h3 class="cal-mo-h">${J.monthName(m - 1, false)} ${y}</h3></div>
+        <div class="cal-mo-head">
+          <h3 class="cal-mo-h">${J.monthName(m - 1, false)} ${y}</h3>
+          <div class="cal-nav">
+            <button type="button" class="cal-nav-btn" data-mo-step="-1" aria-label="Previous month"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+            <button type="button" class="cal-nav-btn" data-mo-step="1" aria-label="Next month"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
+          </div>
+        </div>
         <div class="cal-wk" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
         <div class="cal-days">${cells.join("")}</div>`;
 
         $$("[data-mo-i]", monthsEl).forEach((btn) => btn.addEventListener("click", () => {
-          activeMo = +btn.dataset.moI;
+          const mo = months[+btn.dataset.moI];
+          setMonth(mo.y, mo.m);
+          activeIdx = -1;
+          renderCalendar();
+          syncRows();
+        }));
+        $$("[data-mo-step]", monthsEl).forEach((btn) => btn.addEventListener("click", () => {
+          setMonth(viewY, viewM + (+btn.dataset.moStep));
           activeIdx = -1;
           renderCalendar();
           syncRows();
@@ -160,10 +180,9 @@
         const changed = activeIdx !== idx;
         activeIdx = idx;
         if (idx >= 0) {
-          const evYm = ups[idx].start.slice(0, 7);
-          const moIdx = months.findIndex((mo) => mo.ym === evYm);
-          if (switchMonth && moIdx >= 0 && moIdx !== activeMo) {
-            activeMo = moIdx;
+          const [evY, evM] = ups[idx].start.split("-").map(Number);
+          if (switchMonth && (evY !== viewY || evM !== viewM)) {
+            setMonth(evY, evM);
             renderCalendar();
           } else if (changed) {
             $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));

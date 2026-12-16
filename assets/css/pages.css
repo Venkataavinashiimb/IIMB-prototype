@@ -11086,10 +11086,49 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
   color: var(--white);
 }
 
+[data-page="index"] .calendar .cal-mo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
 [data-page="index"] .calendar .cal-mo-h {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font: 600 1.25rem/1.2 var(--f-display);
   color: var(--burgundy);
+}
+
+[data-page="index"] .calendar .cal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+[data-page="index"] .calendar .cal-nav-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--rule-strong);
+  background: var(--white);
+  color: var(--burgundy);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+[data-page="index"] .calendar .cal-nav-btn:hover,
+[data-page="index"] .calendar .cal-nav-btn:focus-visible {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--white);
+}
+
+[data-page="index"] .calendar .cal-nav-btn .ico {
+  width: 14px;
+  height: 14px;
 }
 
 [data-page="index"] .calendar .cal-wk {
