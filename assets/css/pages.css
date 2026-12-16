@@ -10788,20 +10788,6 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
   color: var(--mute);
 }
 
-[data-page="index"] .newsroom .nr-all {
-  padding: 0.55rem 1.05rem;
-  border-radius: 999px;
-  border: 1px solid var(--rule-strong);
-  background: var(--white);
-  transition: background 0.25s, border-color 0.25s, color 0.25s;
-}
-
-[data-page="index"] .newsroom .nr-all:hover {
-  background: var(--burgundy);
-  border-color: var(--burgundy);
-  color: var(--white);
-}
-
 [data-page="index"] .newsroom .nr-grid {
   display: grid;
   grid-template-columns: 1fr;
