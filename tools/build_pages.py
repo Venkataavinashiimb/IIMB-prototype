@@ -237,15 +237,13 @@ def build(name, title, desc, navkey, leaf_t, leaf_s, data, script):
 </div>
 <header class="site-header hdr-wh" data-intro>
   <div class="wrap hdr-top">
-    <div class="hdr-left">
-      <button class="contents-btn" type="button" data-open-contents aria-expanded="false" aria-controls="contents"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Menu</span><span class="sr">Open the site contents</span></button>
-    </div>
     <a class="brand" href="index.html" aria-label="Indian Institute of Management Bangalore, home">
       <img class="brand-white" src="assets/brand/iimb-logo-white-960.png" width="960" height="159" alt="Indian Institute of Management Bangalore">
       <img class="brand-dark" src="assets/brand/iimb-logo-official-960.png" width="960" height="159" alt="">
     </a>
     <div class="hdr-right">
       <button class="hdr-search" type="button" data-open-search aria-label="Search the site (press /)"><span class="lbl">Search</span><svg class="ico"><use href="#i-search"/></svg></button>
+      <button class="contents-btn" type="button" data-open-contents aria-expanded="false" aria-controls="contents"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Menu</span><span class="sr">Open the site contents</span></button>
     </div>
   </div>
   <div class="hdr-rule" aria-hidden="true"></div>
@@ -260,9 +258,11 @@ def build(name, title, desc, navkey, leaf_t, leaf_s, data, script):
 <div class="contents contents-wh" id="contents" role="dialog" aria-modal="true" aria-label="Contents" data-lenis-prevent hidden>
   <div class="cwh-head">
     <div class="wrap cwh-top">
-      <button class="close cwh-close" type="button" data-close-contents><svg class="ico"><use href="#i-close"/></svg><span>Close</span></button>
       <a class="cwh-logo" href="index.html" aria-label="Indian Institute of Management Bangalore, home"><img src="assets/brand/iimb-logo-official-960.png" width="960" height="159" alt="Indian Institute of Management Bangalore"></a>
-      <button class="cwh-search" type="button" data-open-search aria-label="Search the site (press /)"><span>Search</span><svg class="ico"><use href="#i-search"/></svg></button>
+      <div class="cwh-actions">
+        <button class="cwh-search" type="button" data-open-search aria-label="Search the site (press /)"><span>Search</span><svg class="ico"><use href="#i-search"/></svg></button>
+        <button class="close cwh-close" type="button" data-close-contents><svg class="ico"><use href="#i-close"/></svg><span>Close</span></button>
+      </div>
     </div>
   </div>
   <div class="wrap cwh-body" data-lenis-prevent>
