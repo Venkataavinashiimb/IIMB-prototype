@@ -263,7 +263,7 @@
         newsEl.innerHTML = `
           <div class="nr-stage">
             <span class="nr-bridge" aria-hidden="true"></span>
-            <button type="button" class="nr-arrow nr-prev" data-nr-go="${mod(idx - 1, pool.length)}" data-nr-dir="-1" aria-label="Previous news story">${icon("arrow")}</button>
+            <button type="button" class="nr-arrow nr-prev" data-nr-go="${mod(idx - 1, pool.length)}" data-nr-dir="-1" aria-label="Previous news story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
             ${pool.length >= 5 ? sliceBtn(-2, "nr-slice-outer") : ""}
             ${pool.length >= 3 ? sliceBtn(-1, "nr-slice-inner") : ""}
             <article class="nr-main-card">
@@ -285,7 +285,7 @@
             </article>
             ${pool.length >= 3 ? sliceBtn(1, "nr-slice-inner") : ""}
             ${pool.length >= 5 ? sliceBtn(2, "nr-slice-outer") : ""}
-            <button type="button" class="nr-arrow nr-next" data-nr-go="${mod(idx + 1, pool.length)}" data-nr-dir="1" aria-label="Next news story">${icon("arrow")}</button>
+            <button type="button" class="nr-arrow nr-next" data-nr-go="${mod(idx + 1, pool.length)}" data-nr-dir="1" aria-label="Next news story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
           <div class="nr-controls">
             <div class="nr-dots" role="tablist" aria-label="News stories">
@@ -318,6 +318,18 @@
       newsEl.addEventListener("mouseleave", () => { paused = false; arm(); });
       newsEl.addEventListener("focusin", () => { paused = true; stop(); });
       newsEl.addEventListener("focusout", (e) => { if (!newsEl.contains(e.relatedTarget)) { paused = false; arm(); } });
+      let touchX = 0;
+      newsEl.addEventListener("touchstart", (e) => { if (e.touches.length === 1) touchX = e.touches[0].clientX; }, { passive: true });
+      newsEl.addEventListener("touchend", (e) => {
+        if (!touchX || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = 0;
+        if (Math.abs(dx) < 42) return;
+        const d = dx < 0 ? 1 : -1;
+        idx = mod(idx + d, pool.length);
+        drawNews(d);
+        arm();
+      }, { passive: true });
       if ("IntersectionObserver" in window) {
         new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) arm(); else stop(); }, { threshold: 0.08 }).observe(newsEl);
       }
