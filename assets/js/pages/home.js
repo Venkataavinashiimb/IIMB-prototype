@@ -258,14 +258,14 @@
         const item = pool[i];
         return `<button type="button" class="nr-slice ${cls}" data-nr-go="${i}" data-nr-dir="${offset > 0 ? 1 : -1}" aria-label="Show news: ${esc(item.title)}">${J.newsImg(item)}</button>`;
       };
+      const neckSvg = (cls = "") => `<svg class="nr-neck ${cls}" viewBox="0 0 24 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 A12,16 0 0,0 24,0 L24,64 A12,16 0 0,0 0,64 Z" fill="currentColor"/></svg>`;
       const drawNews = (dir = 0) => {
         const cur = pool[idx];
         newsEl.innerHTML = `
           <div class="nr-stage">
-            <span class="nr-bridge" aria-hidden="true"></span>
             <button type="button" class="nr-arrow nr-prev" data-nr-go="${mod(idx - 1, pool.length)}" data-nr-dir="-1" aria-label="Previous news story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-            ${pool.length >= 5 ? sliceBtn(-2, "nr-slice-outer") : ""}
-            ${pool.length >= 3 ? sliceBtn(-1, "nr-slice-inner") : ""}
+            ${pool.length >= 5 ? sliceBtn(-2, "nr-slice-outer") + neckSvg("nr-neck-outer") : ""}
+            ${pool.length >= 3 ? sliceBtn(-1, "nr-slice-inner") + neckSvg() : ""}
             <article class="nr-main-card">
               <div class="nr-main-copy">
                 <div class="nr-main-top">
@@ -283,8 +283,8 @@
               </div>
               <a class="nr-main-media" href="${u.story(cur.id)}" tabindex="-1" aria-hidden="true">${J.newsImg(cur)}</a>
             </article>
-            ${pool.length >= 3 ? sliceBtn(1, "nr-slice-inner") : ""}
-            ${pool.length >= 5 ? sliceBtn(2, "nr-slice-outer") : ""}
+            ${pool.length >= 3 ? neckSvg() + sliceBtn(1, "nr-slice-inner") : ""}
+            ${pool.length >= 5 ? neckSvg("nr-neck-outer") + sliceBtn(2, "nr-slice-outer") : ""}
             <button type="button" class="nr-arrow nr-next" data-nr-go="${mod(idx + 1, pool.length)}" data-nr-dir="1" aria-label="Next news story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
           <div class="nr-controls">
@@ -303,9 +303,11 @@
           });
         });
         if (dir !== 0 && J.gsap && !J.rm) {
-          const shift = dir * 48;
-          J.gsap.fromTo($(".nr-main-card", newsEl), { x: shift, autoAlpha: 0.72 }, { x: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out", clearProps: "transform,opacity,visibility" });
-          J.gsap.fromTo($$(".nr-slice img", newsEl), { x: dir * 18, scale: 1.05 }, { x: 0, scale: 1, duration: 0.55, ease: "power3.out", clearProps: "transform" });
+          const shift = dir * 56;
+          J.gsap.fromTo($(".nr-main-card", newsEl), { x: shift, scale: 0.97, autoAlpha: 0.78 }, { x: 0, scale: 1, autoAlpha: 1, duration: 0.75, ease: "back.out(1.45)", clearProps: "transform,opacity,visibility" });
+          J.gsap.fromTo($$(".nr-slice", newsEl), { x: dir * 22, scale: 0.93 }, { x: 0, scale: 1, duration: 0.72, stagger: 0.04, ease: "elastic.out(1, 0.72)", clearProps: "transform" });
+          J.gsap.fromTo($$(".nr-neck", newsEl), { scaleX: 0.65 }, { scaleX: 1, duration: 0.7, ease: "elastic.out(1, 0.65)", clearProps: "transform" });
+          J.gsap.fromTo($(".nr-main-media img", newsEl), { scale: 1.09 }, { scale: 1, duration: 0.85, ease: "power3.out", clearProps: "transform" });
         }
       };
       const stop = () => { clearTimeout(timer); timer = 0; };
