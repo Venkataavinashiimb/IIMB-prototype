@@ -931,10 +931,11 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
 }
 
 /* ---------- 4. News Section (Modern Asymmetric Editorial Bento Showcase) ---------- */
+/* ---------- 4. News Section: Auto-Scrolling Featured Card + Stepped Side Slices ---------- */
 [data-page="index"] .newsroom {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, #ffffff 0%, #f7f4ef 100%);
+  background: linear-gradient(180deg, #faf7f2 0%, #f1ebe1 100%);
   padding-block: clamp(3.25rem, 6vw, 5.5rem);
 }
 
@@ -949,7 +950,7 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem 2rem;
-  margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
+  margin-bottom: clamp(1.75rem, 3.2vw, 2.6rem);
 }
 
 [data-page="index"] .newsroom .nr-head h2 {
@@ -963,317 +964,225 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
 }
 
 [data-page="index"] .newsroom .nr-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(1rem, 2vw, 1.5rem);
-}
-
-@media (min-width: 720px) {
-  [data-page="index"] .newsroom .nr-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  [data-page="index"] .newsroom .nr-bento-lead {
-    grid-column: span 12;
-  }
-
-  [data-page="index"] .newsroom .nr-bento-burgundy {
-    grid-column: span 6;
-  }
-
-  [data-page="index"] .newsroom .nr-bento-split {
-    grid-column: span 6;
-  }
-}
-
-@media (min-width: 1020px) {
-  [data-page="index"] .newsroom .nr-bento-lead {
-    grid-column: span 7;
-  }
-
-  [data-page="index"] .newsroom .nr-bento-burgundy {
-    grid-column: span 5;
-  }
-
-  [data-page="index"] .newsroom .nr-bento-split {
-    grid-column: span 6;
-  }
-}
-
-/* Lead Full-Bleed Card */
-[data-page="index"] .newsroom .nr-bento-lead {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: clamp(340px, 42vw, 460px);
-  border-radius: 16px;
-  overflow: hidden;
-  text-decoration: none;
-  color: var(--white);
-  background: var(--ink-2);
-  box-shadow: 0 24px 48px -24px rgba(20, 20, 20, 0.35);
-  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
-}
-
-[data-page="index"] .newsroom .nr-bento-lead:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 30px 56px -24px rgba(20, 20, 20, 0.42);
-}
-
-[data-page="index"] .newsroom .nr-bento-img {
-  position: absolute;
-  inset: 0;
-}
-
-[data-page="index"] .newsroom .nr-bento-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   display: block;
-  transition: transform 0.9s var(--ease);
 }
 
-[data-page="index"] .newsroom .nr-bento-lead:hover .nr-bento-img img {
-  transform: scale(1.04);
-}
-
-[data-page="index"] .newsroom .nr-bento-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(14, 14, 14, 0.04) 24%, rgba(14, 14, 14, 0.62) 58%, rgba(14, 14, 14, 0.92) 100%);
-  pointer-events: none;
-}
-
-[data-page="index"] .newsroom .nr-bento-body {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: 0.7rem;
-  justify-items: start;
-  padding: clamp(1.35rem, 2.8vw, 2.2rem);
-}
-
-[data-page="index"] .newsroom .nr-bento-pills {
+[data-page="index"] .newsroom .nr-stage {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.65rem, 1.3vw, 1.15rem);
 }
 
-[data-page="index"] .newsroom .nr-pill-glass {
-  padding: 0.3rem 0.78rem;
-  border-radius: 999px;
-  background: rgba(166, 26, 28, 0.85);
-  backdrop-filter: blur(8px);
-  color: var(--white);
-  font: 600 0.72rem/1 var(--f-sans);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-[data-page="index"] .newsroom .nr-bento-date {
-  font: 500 0.8rem/1 var(--f-sans);
-  color: rgba(255, 255, 255, 0.86);
-}
-
-[data-page="index"] .newsroom .nr-bento-lead .nr-t {
-  margin: 0;
-  font: 600 clamp(1.35rem, 1.08rem + 0.9vw, 1.95rem)/1.2 var(--f-display);
-  color: var(--white);
-  text-wrap: balance;
-}
-
-[data-page="index"] .newsroom .nr-bento-lead .nr-dek {
-  margin: 0;
-  max-width: 56ch;
-  font: 400 0.92rem/1.55 var(--f-sans);
-  color: rgba(255, 255, 255, 0.84);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Deep Burgundy Spotlight Card */
-[data-page="index"] .newsroom .nr-bento-burgundy {
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--burgundy);
-  color: var(--white);
-  text-decoration: none;
-  box-shadow: 0 24px 48px -24px rgba(99, 17, 17, 0.55);
-  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
-}
-
-[data-page="index"] .newsroom .nr-bento-burgundy:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 30px 56px -24px rgba(99, 17, 17, 0.7);
-}
-
-[data-page="index"] .newsroom .nr-bento-top-img {
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--burgundy-deep);
-}
-
-[data-page="index"] .newsroom .nr-bento-top-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.8s var(--ease);
-}
-
-[data-page="index"] .newsroom .nr-bento-burgundy:hover .nr-bento-top-img img {
-  transform: scale(1.05);
-}
-
-[data-page="index"] .newsroom .nr-bento-burg-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  flex: 1;
-  padding: clamp(1.2rem, 2.2vw, 1.65rem);
-}
-
-[data-page="index"] .newsroom .nr-bento-burg-body .nr-bento-kicker {
-  color: var(--blush);
-}
-
-[data-page="index"] .newsroom .nr-bento-burgundy .nr-t {
-  margin: 0;
-  font: 600 clamp(1.08rem, 0.98rem + 0.35vw, 1.32rem)/1.26 var(--f-display);
-  color: var(--white);
-}
-
-[data-page="index"] .newsroom .nr-bento-burgundy .nr-dek {
-  margin: 0;
-  font: 400 0.86rem/1.55 var(--f-sans);
-  color: rgba(255, 255, 255, 0.8);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Bottom 2-Up Horizontal Split Cards */
-[data-page="index"] .newsroom .nr-bento-split {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-  align-items: center;
-  padding: 0.85rem;
-  border-radius: 16px;
+[data-page="index"] .newsroom .nr-slice {
+  display: none;
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 6px solid var(--white);
   background: var(--white);
-  border: 1px solid var(--rule);
-  text-decoration: none;
-  color: var(--ink);
-  box-shadow: 0 12px 28px -22px rgba(20, 20, 20, 0.22);
-  transition: transform 0.32s var(--ease), border-color 0.25s, box-shadow 0.32s var(--ease);
-}
-
-@media (min-width: 520px) {
-  [data-page="index"] .newsroom .nr-bento-split {
-    grid-template-columns: minmax(140px, 185px) minmax(0, 1fr);
-    gap: 1.15rem;
-  }
-}
-
-[data-page="index"] .newsroom .nr-bento-split:hover {
-  transform: translateY(-3px);
-  border-color: var(--burgundy);
-  box-shadow: 0 20px 38px -22px rgba(99, 17, 17, 0.32);
-}
-
-[data-page="index"] .newsroom .nr-bento-split-img {
-  display: block;
-  aspect-ratio: 16 / 11;
-  border-radius: 10px;
   overflow: hidden;
-  background: var(--cream-2);
+  cursor: pointer;
+  box-shadow: 0 20px 44px -22px rgba(58, 18, 18, 0.25);
+  transition: transform 0.38s var(--ease), box-shadow 0.38s var(--ease), opacity 0.3s;
 }
 
-[data-page="index"] .newsroom .nr-bento-split-img img {
+[data-page="index"] .newsroom .nr-slice img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.7s var(--ease);
+  transition: transform 0.65s var(--ease);
 }
 
-[data-page="index"] .newsroom .nr-bento-split:hover .nr-bento-split-img img {
+[data-page="index"] .newsroom .nr-slice:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 26px 50px -20px rgba(99, 17, 17, 0.35);
+}
+
+[data-page="index"] .newsroom .nr-slice:hover img {
   transform: scale(1.06);
 }
 
-[data-page="index"] .newsroom .nr-bento-split-body {
-  display: grid;
-  gap: 0.45rem;
-  align-content: center;
+[data-page="index"] .newsroom .nr-slice-inner {
+  width: clamp(68px, 6.2vw, 92px);
+  height: clamp(290px, 28vw, 355px);
+  border-radius: 26px;
+  border-width: 7px;
 }
 
-[data-page="index"] .newsroom .nr-bento-kicker {
-  font: 600 0.72rem/1.2 var(--f-sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+[data-page="index"] .newsroom .nr-slice-outer {
+  width: clamp(48px, 4.4vw, 66px);
+  height: clamp(195px, 19vw, 245px);
+  border-radius: 22px;
+  border-width: 6px;
+  opacity: 0.92;
+}
+
+@media (min-width: 860px) {
+  [data-page="index"] .newsroom .nr-slice-inner {
+    display: block;
+  }
+}
+
+@media (min-width: 1080px) {
+  [data-page="index"] .newsroom .nr-slice-outer {
+    display: block;
+  }
+}
+
+[data-page="index"] .newsroom .nr-main-card {
+  flex: 1 1 auto;
+  max-width: 840px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.2rem, 2.4vw, 1.85rem);
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  background: var(--white);
+  border-radius: 28px;
+  box-shadow: 0 30px 68px -28px rgba(58, 18, 18, 0.2);
+}
+
+@media (min-width: 700px) {
+  [data-page="index"] .newsroom .nr-main-card {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: clamp(370px, 34vw, 440px);
+    padding: clamp(1.25rem, 2.2vw, 1.65rem);
+  }
+}
+
+[data-page="index"] .newsroom .nr-main-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(0.4rem, 1vw, 0.85rem);
+}
+
+[data-page="index"] .newsroom .nr-main-top {
+  display: grid;
+  gap: 0.85rem;
+}
+
+[data-page="index"] .newsroom .nr-main-title {
+  margin: 0;
+  font: 600 clamp(1.35rem, 1.05rem + 0.9vw, 1.95rem)/1.2 var(--f-display);
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+[data-page="index"] .newsroom .nr-main-title a {
+  text-decoration: none;
+  color: inherit;
+  transition: color 0.2s;
+}
+
+[data-page="index"] .newsroom .nr-main-title a:hover {
   color: var(--red);
 }
 
-[data-page="index"] .newsroom .nr-bento-split .nr-t {
+[data-page="index"] .newsroom .nr-main-dek {
   margin: 0;
-  font: 600 clamp(0.98rem, 0.92rem + 0.22vw, 1.14rem)/1.3 var(--f-display);
-  color: var(--ink);
-  transition: color 0.2s;
+  font: 400 clamp(0.9rem, 0.86rem + 0.14vw, 0.98rem)/1.6 var(--f-sans);
+  color: var(--mute);
 }
 
-[data-page="index"] .newsroom .nr-bento-split:hover .nr-t {
-  color: var(--burgundy);
+[data-page="index"] .newsroom .nr-main-foot {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: start;
 }
 
-[data-page="index"] .newsroom .nr-more {
-  margin-top: auto;
+[data-page="index"] .newsroom .nr-main-cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font: 600 0.76rem/1 var(--f-sans);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  gap: 0.45rem;
+  font: 600 1rem/1.3 var(--f-display);
   color: var(--burgundy);
-  white-space: nowrap;
-  padding-top: 0.25rem;
+  text-decoration: none;
   transition: color 0.2s;
 }
 
-[data-page="index"] .newsroom .nr-more .ico {
-  width: 14px;
-  height: 14px;
+[data-page="index"] .newsroom .nr-main-cta .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--red);
   transition: transform 0.3s var(--ease);
 }
 
-[data-page="index"] .newsroom .nr-more-light {
-  color: var(--white);
-  padding: 0.45rem 0.95rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  margin-top: 0.25rem;
+[data-page="index"] .newsroom .nr-main-cta:hover {
+  color: var(--red);
 }
 
-[data-page="index"] .newsroom .nr-more-gold {
-  color: var(--cream);
-}
-
-[data-page="index"] .newsroom .nr-bento-lead:hover .nr-more-light {
-  background: var(--red);
-  border-color: var(--red);
-}
-
-[data-page="index"] .newsroom a:hover .nr-more .ico {
+[data-page="index"] .newsroom .nr-main-cta:hover .ico {
   transform: translateX(4px);
+}
+
+[data-page="index"] .newsroom .nr-main-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+[data-page="index"] .newsroom .nr-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.38rem 0.72rem;
+  border-radius: 8px;
+  background: var(--cream-2);
+  color: var(--ink-2);
+  font: 500 0.76rem/1 var(--f-sans);
+}
+
+[data-page="index"] .newsroom .nr-main-media {
+  display: block;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--cream-2);
+  min-height: 240px;
+  height: 100%;
+}
+
+[data-page="index"] .newsroom .nr-main-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.75s var(--ease);
+}
+
+[data-page="index"] .newsroom .nr-main-card:hover .nr-main-media img {
+  transform: scale(1.03);
+}
+
+[data-page="index"] .newsroom .nr-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.4rem;
+}
+
+[data-page="index"] .newsroom .nr-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+[data-page="index"] .newsroom .nr-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(99, 17, 17, 0.22);
+  cursor: pointer;
+  transition: width 0.35s var(--ease), background 0.25s;
+}
+
+[data-page="index"] .newsroom .nr-dot.is-active {
+  width: 28px;
+  background: var(--red);
 }
 
 /* ---------- 5. Events Section: Split Interactive Calendar + Live Spotlight + Timeline Ledger ---------- */

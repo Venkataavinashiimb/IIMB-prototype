@@ -247,49 +247,77 @@
       renderCalendar();
     }
 
-    /* news: Modern Asymmetric Editorial Bento Grid (Lead Full-Bleed + Deep Burgundy Feature + 2 Horizontal Split Cards) */
-    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 4);
+    /* news: Auto-scrolling Featured Card + Symmetrical Stepped Side Preview Slices */
+    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 6);
     const newsEl = $("[data-newsroom]");
     if (pool.length && newsEl) {
-      const [lead, second, ...others] = pool;
-      const cards = [];
-      if (lead) {
-        cards.push(`<a class="nr-bento-lead" href="${u.story(lead.id)}">
-          <span class="nr-bento-img">${J.newsImg(lead)}</span>
-          <span class="nr-bento-shade" aria-hidden="true"></span>
-          <span class="nr-bento-body">
-            <span class="nr-bento-pills">
-              <span class="nr-pill-glass">${esc(lead.category)}</span>
-              <span class="nr-bento-date">${J.date(lead.date)}</span>
-            </span>
-            <h3 class="nr-t">${esc(lead.title)}</h3>
-            ${lead.standfirst ? `<p class="nr-dek">${esc(lead.standfirst)}</p>` : ""}
-            <span class="nr-more nr-more-light">Read article ${icon("arrow")}</span>
-          </span>
-        </a>`);
+      let idx = 0, timer = 0, paused = false, inView = true;
+      const mod = (n, m) => ((n % m) + m) % m;
+      const sliceBtn = (offset, cls) => {
+        const i = mod(idx + offset, pool.length);
+        const item = pool[i];
+        return `<button type="button" class="nr-slice ${cls}" data-nr-go="${i}" aria-label="Show news: ${esc(item.title)}">${J.newsImg(item)}</button>`;
+      };
+      const drawNews = (animate = false) => {
+        const cur = pool[idx];
+        newsEl.innerHTML = `
+          <div class="nr-stage">
+            ${pool.length >= 5 ? sliceBtn(-2, "nr-slice-outer") : ""}
+            ${pool.length >= 3 ? sliceBtn(-1, "nr-slice-inner") : ""}
+            <article class="nr-main-card">
+              <div class="nr-main-copy">
+                <div class="nr-main-top">
+                  <h3 class="nr-main-title"><a href="${u.story(cur.id)}">${esc(cur.title)}</a></h3>
+                  ${cur.standfirst ? `<p class="nr-main-dek">${esc(cur.standfirst)}</p>` : ""}
+                </div>
+                <div class="nr-main-foot">
+                  <a class="nr-main-cta" href="${u.story(cur.id)}">Read the full story ${icon("arrow")}</a>
+                  <div class="nr-main-pills">
+                    <span class="nr-pill">${esc(cur.category)}</span>
+                    <span class="nr-pill">${J.date(cur.date)}</span>
+                    <span class="nr-pill">IIMB Newsroom</span>
+                  </div>
+                </div>
+              </div>
+              <a class="nr-main-media" href="${u.story(cur.id)}" tabindex="-1" aria-hidden="true">${J.newsImg(cur)}</a>
+            </article>
+            ${pool.length >= 3 ? sliceBtn(1, "nr-slice-inner") : ""}
+            ${pool.length >= 5 ? sliceBtn(2, "nr-slice-outer") : ""}
+          </div>
+          <div class="nr-controls">
+            <div class="nr-dots" role="tablist" aria-label="News stories">
+              ${pool.map((n, i) => `<button type="button" class="nr-dot${i === idx ? " is-active" : ""}" data-nr-go="${i}" role="tab" aria-selected="${i === idx}" aria-label="Story ${i + 1}: ${esc(n.title)}"></button>`).join("")}
+            </div>
+          </div>`;
+        $$("[data-nr-go]", newsEl).forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextIdx = +btn.dataset.nrGo;
+            if (nextIdx === idx) return;
+            idx = nextIdx;
+            drawNews(true);
+            arm();
+          });
+        });
+        if (animate && J.gsap && !J.rm) {
+          J.gsap.fromTo($(".nr-main-copy", newsEl), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: J.ease, clearProps: "transform,opacity,visibility" });
+          J.gsap.fromTo($(".nr-main-media img", newsEl), { scale: 1.06, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.65, ease: J.ease, clearProps: "transform,opacity,visibility" });
+        }
+      };
+      const stop = () => { clearTimeout(timer); timer = 0; };
+      const arm = () => {
+        stop();
+        if (J.rm || paused || !inView || pool.length < 2) return;
+        timer = setTimeout(() => { idx = mod(idx + 1, pool.length); drawNews(true); arm(); }, 5000);
+      };
+      newsEl.addEventListener("mouseenter", () => { paused = true; stop(); });
+      newsEl.addEventListener("mouseleave", () => { paused = false; arm(); });
+      newsEl.addEventListener("focusin", () => { paused = true; stop(); });
+      newsEl.addEventListener("focusout", (e) => { if (!newsEl.contains(e.relatedTarget)) { paused = false; arm(); } });
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) arm(); else stop(); }, { threshold: 0.2 }).observe(newsEl);
       }
-      if (second) {
-        cards.push(`<a class="nr-bento-burgundy" href="${u.story(second.id)}">
-          <span class="nr-bento-top-img">${J.newsImg(second)}</span>
-          <span class="nr-bento-burg-body">
-            <span class="nr-bento-kicker">${esc(second.category)} · ${J.date(second.date)}</span>
-            <h3 class="nr-t">${esc(second.title)}</h3>
-            ${second.standfirst ? `<p class="nr-dek">${esc(second.standfirst)}</p>` : ""}
-            <span class="nr-more nr-more-gold">Read more ${icon("arrow")}</span>
-          </span>
-        </a>`);
-      }
-      others.forEach((n) => {
-        cards.push(`<a class="nr-bento-split" href="${u.story(n.id)}">
-          <span class="nr-bento-split-img">${J.newsImg(n)}</span>
-          <span class="nr-bento-split-body">
-            <span class="nr-bento-kicker">${esc(n.category)} · ${J.date(n.date)}</span>
-            <h3 class="nr-t">${esc(n.title)}</h3>
-            <span class="nr-more">Read more ${icon("arrow")}</span>
-          </span>
-        </a>`);
-      });
-      newsEl.innerHTML = cards.join("");
+      drawNews(false);
+      arm();
     }
 
     const qsTitle = $(".cover-qs-t");
