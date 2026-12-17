@@ -256,12 +256,13 @@
       const sliceBtn = (offset, cls) => {
         const i = mod(idx + offset, pool.length);
         const item = pool[i];
-        return `<button type="button" class="nr-slice ${cls}" data-nr-go="${i}" aria-label="Show news: ${esc(item.title)}">${J.newsImg(item)}</button>`;
+        return `<button type="button" class="nr-slice ${cls}" data-nr-go="${i}" data-nr-dir="${offset > 0 ? 1 : -1}" aria-label="Show news: ${esc(item.title)}">${J.newsImg(item)}</button>`;
       };
-      const drawNews = (animate = false) => {
+      const drawNews = (dir = 0) => {
         const cur = pool[idx];
         newsEl.innerHTML = `
           <div class="nr-stage">
+            <span class="nr-bridge" aria-hidden="true"></span>
             ${pool.length >= 5 ? sliceBtn(-2, "nr-slice-outer") : ""}
             ${pool.length >= 3 ? sliceBtn(-1, "nr-slice-inner") : ""}
             <article class="nr-main-card">
@@ -293,30 +294,32 @@
           btn.addEventListener("click", () => {
             const nextIdx = +btn.dataset.nrGo;
             if (nextIdx === idx) return;
+            const d = btn.dataset.nrDir ? +btn.dataset.nrDir : (nextIdx > idx ? 1 : -1);
             idx = nextIdx;
-            drawNews(true);
+            drawNews(d);
             arm();
           });
         });
-        if (animate && J.gsap && !J.rm) {
-          J.gsap.fromTo($(".nr-main-copy", newsEl), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: J.ease, clearProps: "transform,opacity,visibility" });
-          J.gsap.fromTo($(".nr-main-media img", newsEl), { scale: 1.06, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.65, ease: J.ease, clearProps: "transform,opacity,visibility" });
+        if (dir !== 0 && J.gsap && !J.rm) {
+          const shift = dir * 48;
+          J.gsap.fromTo($(".nr-main-card", newsEl), { x: shift, autoAlpha: 0.72 }, { x: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out", clearProps: "transform,opacity,visibility" });
+          J.gsap.fromTo($$(".nr-slice img", newsEl), { x: dir * 18, scale: 1.05 }, { x: 0, scale: 1, duration: 0.55, ease: "power3.out", clearProps: "transform" });
         }
       };
       const stop = () => { clearTimeout(timer); timer = 0; };
       const arm = () => {
         stop();
         if (J.rm || paused || !inView || pool.length < 2) return;
-        timer = setTimeout(() => { idx = mod(idx + 1, pool.length); drawNews(true); arm(); }, 5000);
+        timer = setTimeout(() => { idx = mod(idx + 1, pool.length); drawNews(1); arm(); }, 3800);
       };
       newsEl.addEventListener("mouseenter", () => { paused = true; stop(); });
       newsEl.addEventListener("mouseleave", () => { paused = false; arm(); });
       newsEl.addEventListener("focusin", () => { paused = true; stop(); });
       newsEl.addEventListener("focusout", (e) => { if (!newsEl.contains(e.relatedTarget)) { paused = false; arm(); } });
       if ("IntersectionObserver" in window) {
-        new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) arm(); else stop(); }, { threshold: 0.2 }).observe(newsEl);
+        new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) arm(); else stop(); }, { threshold: 0.08 }).observe(newsEl);
       }
-      drawNews(false);
+      drawNews(0);
       arm();
     }
 
