@@ -1184,8 +1184,53 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav > ul > li > a::after,
 
 [data-page="index"] .newsroom .nr-controls {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 1rem;
   margin-top: 1.4rem;
+}
+
+[data-page="index"] .newsroom .nr-arrow {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(99, 17, 17, 0.25);
+  background: var(--white);
+  color: var(--burgundy);
+  cursor: pointer;
+  box-shadow: 0 10px 24px -14px rgba(58, 18, 18, 0.35);
+  transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.25s var(--ease);
+}
+
+[data-page="index"] .newsroom .nr-arrow .ico {
+  width: 16px;
+  height: 16px;
+}
+
+[data-page="index"] .newsroom .nr-prev .ico {
+  transform: scaleX(-1);
+}
+
+[data-page="index"] .newsroom .nr-arrow:hover,
+[data-page="index"] .newsroom .nr-arrow:focus-visible {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--white);
+}
+
+@media (max-width: 859px) {
+  [data-page="index"] .newsroom .nr-controls {
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 860px) {
+  [data-page="index"] .newsroom .nr-arrow {
+    display: none;
+  }
 }
 
 [data-page="index"] .newsroom .nr-dots {

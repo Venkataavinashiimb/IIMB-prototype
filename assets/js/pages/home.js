@@ -286,9 +286,11 @@
             ${pool.length >= 5 ? sliceBtn(2, "nr-slice-outer") : ""}
           </div>
           <div class="nr-controls">
+            <button type="button" class="nr-arrow nr-prev" data-nr-go="${mod(idx - 1, pool.length)}" data-nr-dir="-1" aria-label="Previous news story">${icon("arrow")}</button>
             <div class="nr-dots" role="tablist" aria-label="News stories">
               ${pool.map((n, i) => `<button type="button" class="nr-dot${i === idx ? " is-active" : ""}" data-nr-go="${i}" role="tab" aria-selected="${i === idx}" aria-label="Story ${i + 1}: ${esc(n.title)}"></button>`).join("")}
             </div>
+            <button type="button" class="nr-arrow nr-next" data-nr-go="${mod(idx + 1, pool.length)}" data-nr-dir="1" aria-label="Next news story">${icon("arrow")}</button>
           </div>`;
         $$("[data-nr-go]", newsEl).forEach((btn) => {
           btn.addEventListener("click", () => {
