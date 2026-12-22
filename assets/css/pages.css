@@ -10811,12 +10811,12 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   color: var(--mute);
 }
 
-/* Section sub-heading rule with red accent bar */
+/* Clean divider rule with red accent bar (no extra label words) */
 [data-page="index"] .newsroom .nr-sub-head,
 [data-page="index"] .newsroom .nr-side-head {
   position: relative;
   border-top: 1px solid rgba(20, 20, 20, 0.22);
-  padding-top: 0.85rem;
+  padding-top: 0;
   margin-bottom: 1.15rem;
 }
 
@@ -10833,12 +10833,6 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
 
 [data-page="index"] .newsroom .nr-sub-head {
   margin-top: clamp(2rem, 3.5vw, 2.75rem);
-}
-
-[data-page="index"] .newsroom .nr-bar-h {
-  margin: 0;
-  font: 700 clamp(1.1rem, 1rem + 0.35vw, 1.32rem)/1.2 var(--f-display);
-  color: var(--ink);
 }
 
 /* Left Main: Top Feature Split (Text Left / Large Photo Right) */

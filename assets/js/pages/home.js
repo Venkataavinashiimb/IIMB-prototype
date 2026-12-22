@@ -268,9 +268,7 @@
               <a class="nr-feature-media" href="${u.story(lead.id)}" aria-label="${esc(lead.title)}">${J.newsImg(lead)}</a>
             </article>` : ""}
           ${trio.length ? `
-            <div class="nr-sub-head">
-              <h3 class="nr-bar-h">Featured News</h3>
-            </div>
+            <div class="nr-sub-head" aria-hidden="true"></div>
             <div class="nr-trio">
               ${trio.map((n) => `
                 <article class="nr-mini">
@@ -283,10 +281,8 @@
                 </article>`).join("")}
             </div>` : ""}
         </div>
-        <aside class="nr-side-col" aria-label="Latest news">
-          <div class="nr-side-head">
-            <h3 class="nr-bar-h">Latest News</h3>
-          </div>
+        <aside class="nr-side-col" aria-label="More news">
+          <div class="nr-side-head" aria-hidden="true"></div>
           ${sideLead ? `
             <article class="nr-side-lead">
               <a class="nr-side-link" href="${u.story(sideLead.id)}">
