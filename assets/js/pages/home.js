@@ -247,36 +247,25 @@
       renderCalendar();
     }
 
-    /* news: Executive Editorial Newsroom (Featured Lead Story + Ruled Latest Dispatches) */
-    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 5);
+    /* news: Modern Balanced 3-Column Institutional Card Grid */
+    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 6);
     const newsEl = $("[data-newsroom]");
     if (pool.length && newsEl) {
-      const [lead, ...rest] = pool;
-      newsEl.innerHTML = `
-        <article class="nr-lead">
-          <a class="nr-lead-media" href="${u.story(lead.id)}" aria-label="${esc(lead.title)}">${J.newsImg(lead)}</a>
-          <div class="nr-lead-body">
-            <p class="nr-meta"><span class="nr-cat">${esc(lead.category)}</span><span class="nr-sep" aria-hidden="true">·</span><time>${J.date(lead.date)}</time></p>
-            <h3 class="nr-lead-title"><a href="${u.story(lead.id)}">${esc(lead.title)}</a></h3>
-            ${lead.standfirst ? `<p class="nr-lead-dek">${esc(lead.standfirst)}</p>` : ""}
-            <a class="nr-read" href="${u.story(lead.id)}"><span>Read the full story</span>${icon("arrow")}</a>
-          </div>
-        </article>
-        <div class="nr-list-wrap">
-          <p class="nr-list-h">Latest Dispatches</p>
-          <ul class="nr-list">
-            ${rest.map((n) => `
-              <li class="nr-item">
-                <a class="nr-item-link" href="${u.story(n.id)}">
-                  <span class="nr-item-media">${J.newsImg(n)}</span>
-                  <span class="nr-item-body">
-                    <span class="nr-meta"><span class="nr-cat">${esc(n.category)}</span><span class="nr-sep" aria-hidden="true">·</span><time>${J.date(n.date)}</time></span>
-                    <span class="nr-item-title">${esc(n.title)}</span>
-                  </span>
-                </a>
-              </li>`).join("")}
-          </ul>
-        </div>`;
+      newsEl.innerHTML = pool.map((n) => `
+        <article class="nr-card3">
+          <a class="nr-card3-link" href="${u.story(n.id)}">
+            <span class="nr-card3-media">
+              ${J.newsImg(n)}
+              <span class="nr-card3-badge">${esc(n.category)}</span>
+            </span>
+            <span class="nr-card3-body">
+              <time class="nr-card3-date">${J.date(n.date)}</time>
+              <h3 class="nr-card3-title">${esc(n.title)}</h3>
+              ${n.standfirst ? `<p class="nr-card3-dek">${esc(n.standfirst)}</p>` : ""}
+              <span class="nr-card3-cta">Read article ${icon("arrow")}</span>
+            </span>
+          </a>
+        </article>`).join("");
     }
 
     const qsTitle = $(".cover-qs-t");
