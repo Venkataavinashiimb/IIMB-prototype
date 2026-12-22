@@ -247,134 +247,36 @@
       renderCalendar();
     }
 
-    /* news: Auto-scrolling Elastic Morphing Featured Card + Stepped Side Preview Slices */
-    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 6);
+    /* news: Executive Editorial Newsroom (Featured Lead Story + Ruled Latest Dispatches) */
+    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 5);
     const newsEl = $("[data-newsroom]");
-    if (pool.length >= 5 && newsEl) {
-      let idx = 0, timer = 0, paused = false, inView = true;
-      const mod = (n, m) => ((n % m) + m) % m;
-      const neckSvg = `<svg class="nr-neck" viewBox="0 0 24 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 A12,16 0 0,0 24,0 L24,64 A12,16 0 0,0 0,64 Z" fill="currentColor"/></svg>`;
-      const buildCard = (item, i) => `
-        <article class="nr-card" data-nr-idx="${i}">
-          <div class="nr-card-shell">
-            <div class="nr-main-copy">
-              <div class="nr-main-top">
-                <h3 class="nr-main-title"><a href="${u.story(item.id)}">${esc(item.title)}</a></h3>
-                ${item.standfirst ? `<p class="nr-main-dek">${esc(item.standfirst)}</p>` : ""}
-              </div>
-              <div class="nr-main-foot">
-                <a class="nr-main-cta" href="${u.story(item.id)}">Read the full story ${icon("arrow")}</a>
-                <div class="nr-main-pills">
-                  <span class="nr-pill">${esc(item.category)}</span>
-                  <span class="nr-pill">${J.date(item.date)}</span>
-                  <span class="nr-pill">IIMB Newsroom</span>
-                </div>
-              </div>
-            </div>
-            <a class="nr-main-media" href="${u.story(item.id)}" aria-label="${esc(item.title)}">${J.newsImg(item)}</a>
-            <button type="button" class="nr-slice-hit" data-nr-pick="${i}" aria-label="Feature news: ${esc(item.title)}"></button>
-          </div>
-          ${neckSvg}
-        </article>`;
-
-      // Initial DOM order: [idx-2, idx-1, idx, idx+1, idx+2, ...rest]
-      const initOrder = [];
-      for (let off = -2; off < pool.length - 2; off++) initOrder.push(mod(off, pool.length));
+    if (pool.length && newsEl) {
+      const [lead, ...rest] = pool;
       newsEl.innerHTML = `
-        <div class="nr-stage">
-          <button type="button" class="nr-arrow nr-prev" data-nr-step="-1" aria-label="Previous news story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <div class="nr-track">${initOrder.map((i) => buildCard(pool[i], i)).join("")}</div>
-          <button type="button" class="nr-arrow nr-next" data-nr-step="1" aria-label="Next news story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        </div>
-        <div class="nr-controls">
-          <div class="nr-dots" role="tablist" aria-label="News stories">
-            ${pool.map((n, i) => `<button type="button" class="nr-dot${i === 0 ? " is-active" : ""}" data-nr-dot="${i}" role="tab" aria-selected="${i === 0}" aria-label="Story ${i + 1}: ${esc(n.title)}"></button>`).join("")}
+        <article class="nr-lead">
+          <a class="nr-lead-media" href="${u.story(lead.id)}" aria-label="${esc(lead.title)}">${J.newsImg(lead)}</a>
+          <div class="nr-lead-body">
+            <p class="nr-meta"><span class="nr-cat">${esc(lead.category)}</span><span class="nr-sep" aria-hidden="true">·</span><time>${J.date(lead.date)}</time></p>
+            <h3 class="nr-lead-title"><a href="${u.story(lead.id)}">${esc(lead.title)}</a></h3>
+            ${lead.standfirst ? `<p class="nr-lead-dek">${esc(lead.standfirst)}</p>` : ""}
+            <a class="nr-read" href="${u.story(lead.id)}"><span>Read the full story</span>${icon("arrow")}</a>
           </div>
+        </article>
+        <div class="nr-list-wrap">
+          <p class="nr-list-h">Latest Dispatches</p>
+          <ul class="nr-list">
+            ${rest.map((n) => `
+              <li class="nr-item">
+                <a class="nr-item-link" href="${u.story(n.id)}">
+                  <span class="nr-item-media">${J.newsImg(n)}</span>
+                  <span class="nr-item-body">
+                    <span class="nr-meta"><span class="nr-cat">${esc(n.category)}</span><span class="nr-sep" aria-hidden="true">·</span><time>${J.date(n.date)}</time></span>
+                    <span class="nr-item-title">${esc(n.title)}</span>
+                  </span>
+                </a>
+              </li>`).join("")}
+          </ul>
         </div>`;
-
-      const track = $(".nr-track", newsEl);
-      const dots = $$(".nr-dot", newsEl);
-      const ROLES = ["is-outer-l", "is-inner-l", "is-center", "is-inner-r", "is-outer-r"];
-
-      const applyRoles = () => {
-        const nodes = [...track.children];
-        nodes.forEach((el, pos) => {
-          el.classList.remove("is-outer-l", "is-inner-l", "is-center", "is-inner-r", "is-outer-r", "is-off");
-          el.classList.add(pos < 5 ? ROLES[pos] : "is-off");
-        });
-        dots.forEach((d, i) => {
-          const on = i === idx;
-          d.classList.toggle("is-active", on);
-          d.setAttribute("aria-selected", String(on));
-        });
-      };
-
-      const stepBy = (dir) => {
-        if (dir > 0) {
-          for (let s = 0; s < dir; s++) {
-            track.appendChild(track.firstElementChild);
-            idx = mod(idx + 1, pool.length);
-          }
-        } else if (dir < 0) {
-          for (let s = 0; s < -dir; s++) {
-            track.prepend(track.lastElementChild);
-            idx = mod(idx - 1, pool.length);
-          }
-        }
-        applyRoles();
-      };
-
-      const goTo = (targetIdx) => {
-        if (targetIdx === idx) return;
-        const nodes = [...track.children];
-        const pos = nodes.findIndex((el) => +el.dataset.nrIdx === targetIdx);
-        if (pos < 0) return;
-        const delta = pos - 2; // 2 is is-center
-        if (delta === 1 || delta === -1) {
-          stepBy(delta);
-        } else {
-          const fwd = mod(targetIdx - idx, pool.length);
-          const bwd = mod(idx - targetIdx, pool.length);
-          stepBy(fwd <= bwd ? fwd : -bwd);
-        }
-      };
-
-      applyRoles();
-
-      $$("[data-nr-step]", newsEl).forEach((btn) => {
-        btn.addEventListener("click", () => { stepBy(+btn.dataset.nrStep); arm(); });
-      });
-      $$("[data-nr-pick]", newsEl).forEach((btn) => {
-        btn.addEventListener("click", () => { goTo(+btn.dataset.nrPick); arm(); });
-      });
-      dots.forEach((d) => {
-        d.addEventListener("click", () => { goTo(+d.dataset.nrDot); arm(); });
-      });
-
-      const stop = () => { clearTimeout(timer); timer = 0; };
-      const arm = () => {
-        stop();
-        if (J.rm || paused || !inView) return;
-        timer = setTimeout(() => { stepBy(1); arm(); }, 4000);
-      };
-      newsEl.addEventListener("mouseenter", () => { paused = true; stop(); });
-      newsEl.addEventListener("mouseleave", () => { paused = false; arm(); });
-      newsEl.addEventListener("focusin", () => { paused = true; stop(); });
-      newsEl.addEventListener("focusout", (e) => { if (!newsEl.contains(e.relatedTarget)) { paused = false; arm(); } });
-      let touchX = 0;
-      newsEl.addEventListener("touchstart", (e) => { if (e.touches.length === 1) touchX = e.touches[0].clientX; }, { passive: true });
-      newsEl.addEventListener("touchend", (e) => {
-        if (!touchX || e.changedTouches.length !== 1) return;
-        const dx = e.changedTouches[0].clientX - touchX;
-        touchX = 0;
-        if (Math.abs(dx) < 42) return;
-        stepBy(dx < 0 ? 1 : -1);
-        arm();
-      }, { passive: true });
-      if ("IntersectionObserver" in window) {
-        new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) arm(); else stop(); }, { threshold: 0.08 }).observe(newsEl);
-      }
-      arm();
     }
 
     const qsTitle = $(".cover-qs-t");
