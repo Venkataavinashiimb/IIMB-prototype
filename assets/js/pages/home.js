@@ -247,25 +247,67 @@
       renderCalendar();
     }
 
-    /* news: Modern Balanced 3-Column Institutional Card Grid */
-    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 6);
+    /* news: Editorial Broadsheet Grid (Top split feature + 3-col row + Latest News right rail) */
+    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 8);
     const newsEl = $("[data-newsroom]");
     if (pool.length && newsEl) {
-      newsEl.innerHTML = pool.map((n) => `
-        <article class="nr-card3">
-          <a class="nr-card3-link" href="${u.story(n.id)}">
-            <span class="nr-card3-media">
-              ${J.newsImg(n)}
-              <span class="nr-card3-badge">${esc(n.category)}</span>
-            </span>
-            <span class="nr-card3-body">
-              <time class="nr-card3-date">${J.date(n.date)}</time>
-              <h3 class="nr-card3-title">${esc(n.title)}</h3>
-              ${n.standfirst ? `<p class="nr-card3-dek">${esc(n.standfirst)}</p>` : ""}
-              <span class="nr-card3-cta">Read article ${icon("arrow")}</span>
-            </span>
-          </a>
-        </article>`).join("");
+      const lead = pool[0];
+      const trio = pool.slice(1, 4);
+      const sideLead = pool[4];
+      const sideText = pool.slice(5, 8);
+      newsEl.innerHTML = `
+        <div class="nr-main-col">
+          ${lead ? `
+            <article class="nr-feature">
+              <div class="nr-feature-text">
+                <p class="nr-kicker">${esc(lead.category)}</p>
+                <h3 class="nr-feature-title"><a href="${u.story(lead.id)}">${esc(lead.title)}</a></h3>
+                ${lead.standfirst ? `<p class="nr-feature-dek">${esc(lead.standfirst)}</p>` : ""}
+                <time class="nr-date">${J.date(lead.date)}</time>
+              </div>
+              <a class="nr-feature-media" href="${u.story(lead.id)}" aria-label="${esc(lead.title)}">${J.newsImg(lead)}</a>
+            </article>` : ""}
+          ${trio.length ? `
+            <div class="nr-sub-head">
+              <h3 class="nr-bar-h">Featured News</h3>
+            </div>
+            <div class="nr-trio">
+              ${trio.map((n) => `
+                <article class="nr-mini">
+                  <a class="nr-mini-link" href="${u.story(n.id)}">
+                    <span class="nr-mini-media">${J.newsImg(n)}</span>
+                    <span class="nr-kicker">${esc(n.category)}</span>
+                    <span class="nr-mini-title">${esc(n.title)}</span>
+                    <time class="nr-date">${J.date(n.date)}</time>
+                  </a>
+                </article>`).join("")}
+            </div>` : ""}
+        </div>
+        <aside class="nr-side-col" aria-label="Latest news">
+          <div class="nr-side-head">
+            <h3 class="nr-bar-h">Latest News</h3>
+          </div>
+          ${sideLead ? `
+            <article class="nr-side-lead">
+              <a class="nr-side-link" href="${u.story(sideLead.id)}">
+                <span class="nr-side-media">${J.newsImg(sideLead)}</span>
+                <span class="nr-kicker">${esc(sideLead.category)}</span>
+                <span class="nr-side-title">${esc(sideLead.title)}</span>
+                <time class="nr-date">${J.date(sideLead.date)}</time>
+              </a>
+            </article>` : ""}
+          ${sideText.length ? `
+            <ul class="nr-side-list">
+              ${sideText.map((n) => `
+                <li class="nr-side-item">
+                  <a class="nr-side-link" href="${u.story(n.id)}">
+                    <span class="nr-kicker">${esc(n.category)}</span>
+                    <span class="nr-side-title">${esc(n.title)}</span>
+                    <time class="nr-date">${J.date(n.date)}</time>
+                  </a>
+                </li>`).join("")}
+            </ul>` : ""}
+        </aside>`;
     }
 
     const qsTitle = $(".cover-qs-t");
