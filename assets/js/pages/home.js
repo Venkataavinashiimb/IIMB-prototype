@@ -2,7 +2,7 @@
 (() => {
   const { I, $, $$, esc, icon, u } = J;
   const NEWS_CATS = ["Rankings", "Research", "Programmes", "Partnerships", "Centres", "Institution"]; // institutional news only
-  
+
   function render() {
     /* the institution in brief: the official overview and vision, shown in full */
     $("[data-brief]").textContent = `${I.about.overview[0]} ${I.about.overview[1]}`;
@@ -63,7 +63,8 @@
     }
 
     /* insights from our faculty: modern 3-column academic journal showcase */
-    $("[data-insights]").innerHTML = (I.insights || []).map((x) => { const f = J.fac(x.fac); return `<article class="in2">
+    $("[data-insights]").innerHTML = (I.insights || []).map((x) => {
+      const f = J.fac(x.fac); return `<article class="in2">
         <div class="in2-top">
           <a class="in2-img" href="${f ? u.person(f.id) : x.u}" tabindex="-1" aria-hidden="true">${f ? J.face(f.id) : ""}</a>
           <div class="in2-author">
@@ -73,7 +74,8 @@
         </div>
         <h3 class="in2-t"><a href="${x.u}"><span>${esc(x.t)}</span></a></h3>
         <a class="in2-go" href="${x.u}" aria-label="Read on iimb.ac.in: ${esc(x.t)}"><span>Read on iimb.ac.in</span>${icon("arrow-up")}</a>
-      </article>`; }).join("");
+      </article>`;
+    }).join("");
 
     /* our priorities: five panels; the one you point at (or tap) opens */
     const PR = I.priorities || [];
@@ -308,7 +310,7 @@
     const film = $("[data-cover-film]"), short = delay > 0;
     const tl = g.timeline({ delay, defaults: { ease: J.ease } });
     /* the film starts at once, from its first frame, as on iimb.ac.in: no reveal, zoom or overlay */
-    const v = film && film.querySelector("video"); if (v) g.delayedCall(delay || 0, () => { try { v.currentTime = 0; } catch (e) {} });
+    const v = film && film.querySelector("video"); if (v) g.delayedCall(delay || 0, () => { try { v.currentTime = 0; } catch (e) { } });
     tl.fromTo(".utility", { yPercent: -100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9 }, short ? 0.45 : 0.95)
       .fromTo(".site-header", { yPercent: -100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1 }, short ? 0.5 : 1.0);
     if ($$(".qs-w").length) {
