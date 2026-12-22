@@ -22,25 +22,6 @@
     $("[data-accr]").innerHTML = `<a href="https://www.efmdglobal.org/" class="accr-i"><img src="assets/img/efmd-equis.png" width="1021" height="737" alt="EQUIS accredited (EFMD)" loading="lazy"><span>EQUIS accredited since 2010; re-accredited in December 2021</span></a>
       <a href="https://globalnetwork.io/" class="accr-i"><img src="assets/img/gnam.png" width="765" height="326" alt="Global Network for Advanced Management" loading="lazy"><span>Member of the Global Network for Advanced Management since 2012</span></a>`;
 
-    /* programmes: magazine spread row-by-row reveal */
-    const pga = $$("#pgs .pg");
-    if (pga.length) {
-      if (J.rm || !("IntersectionObserver" in window)) {
-        pga.forEach((x) => x.classList.add("in"));
-      } else {
-        const pio = new IntersectionObserver((es) => {
-          es.filter((e) => e.isIntersecting)
-            .sort((p, q) => p.boundingClientRect.top - q.boundingClientRect.top || p.boundingClientRect.left - q.boundingClientRect.left)
-            .forEach((e, i) => {
-              e.target.style.setProperty("--d", i * 90 + "ms");
-              e.target.classList.add("in");
-              pio.unobserve(e.target);
-            });
-        }, { threshold: 0.12 });
-        pga.forEach((x) => pio.observe(x));
-      }
-    }
-
     /* closing words: photo-clipped letters + 3D scroll reveal (Design 2) */
     const cls = $("#cl"), clh = cls && $("h2", cls);
     if (cls && clh) {
