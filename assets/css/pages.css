@@ -11469,13 +11469,15 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   transform: scale(1.06);
 }
 
-/* Solid hover fill overlay (Image 1 state, in IIMB cream palette) */
+/* Frosted translucent cream hover overlay so the photo shows subtly behind the text */
 [data-page="index"] .pr .pg:not(.all)>a::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: #F2EEE8;
+  background: rgba(242, 238, 232, 0.84);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   opacity: 0;
   transition: opacity 0.36s var(--out);
   pointer-events: none;
@@ -12246,4 +12248,210 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
 /* ---------- 10. Search Overlay Panel Fix ---------- */
 .finder.is-open .panel {
   transform: none;
+}
+
+/* ---------- 11. Campus Facilities: Picture-inside-Picture Zoom Scroll (Design 2) ---------- */
+[data-page="index"] .zm {
+  --bur: var(--burgundy, #631111);
+  --disp: var(--f-display, "Playfair Display", Georgia, serif);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(1.1rem, 4vw, 4rem);
+  --edge: max(var(--pad), calc((100vw - 112rem) / 2));
+  position: relative;
+  background: var(--bur);
+  color: var(--white);
+}
+
+[data-page="index"] .zm .pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  --ox: 79%;
+  --oy: 40%;
+}
+
+[data-page="index"] .zm .zl {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--ox) var(--oy);
+  will-change: transform;
+  box-shadow: 0 0 0 1.1rem var(--white);
+  background: var(--bur);
+  cursor: pointer;
+}
+
+[data-page="index"] .zm .zl img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+[data-page="index"] .zm .zs {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  background:
+    linear-gradient(82deg, rgba(99, 17, 17, 0.92), rgba(99, 17, 17, 0.5) 36%, rgba(99, 17, 17, 0) 60%),
+    linear-gradient(rgba(99, 17, 17, 0.75), rgba(99, 17, 17, 0) 22%, rgba(99, 17, 17, 0) 62%, rgba(99, 17, 17, 0.85));
+  pointer-events: none;
+}
+
+[data-page="index"] .zm .zt {
+  position: absolute;
+  z-index: 21;
+  left: var(--edge);
+  bottom: clamp(6.4rem, 17vh, 10rem);
+  width: min(44rem, 100% - 2 * var(--edge));
+  pointer-events: none;
+}
+
+[data-page="index"] .zm .zt > div {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  will-change: transform, opacity;
+}
+
+[data-page="index"] .zm .zt h3 {
+  margin: 0;
+  font-family: var(--disp);
+  font-weight: 600;
+  font-size: clamp(2.8rem, min(6.4vw, 12vh), 8rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  color: var(--white);
+}
+
+[data-page="index"] .zm .zt p {
+  margin: 0;
+  max-width: 34rem;
+  font-size: clamp(1.02rem, 1.25vw, 1.3rem);
+  line-height: 1.6;
+  color: var(--white);
+}
+
+[data-page="index"] .zm .zt a {
+  pointer-events: auto;
+}
+
+[data-page="index"] .zm .b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.3rem;
+  padding: 0 1.6rem;
+  background: linear-gradient(var(--bur), var(--bur)) 0 100%/100% 0 no-repeat var(--red);
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-size 0.45s var(--out), color 0.3s;
+}
+
+[data-page="index"] .zm .b.w {
+  width: auto;
+  margin: 0;
+  background: linear-gradient(var(--bur), var(--bur)) 0 100%/100% 0 no-repeat var(--white);
+  color: var(--red);
+}
+
+[data-page="index"] .zm .b.w:hover {
+  background-size: 100% 100%;
+  color: var(--white);
+}
+
+[data-page="index"] .zm .b .ico,
+[data-page="index"] .zm .go .ico {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform 0.4s var(--out);
+}
+
+[data-page="index"] .zm .b:hover .ico,
+[data-page="index"] .zm .go:hover .ico {
+  transform: translateX(5px);
+}
+
+[data-page="index"] .zm .zh {
+  position: absolute;
+  z-index: 21;
+  left: var(--edge);
+  right: var(--edge);
+  top: clamp(4.8rem, 10vh, 6rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+[data-page="index"] .zm .zh h2 {
+  margin: 0;
+  font: 600 clamp(1.3rem, 2vw, 2.2rem)/1.1 var(--disp);
+  color: var(--white);
+}
+
+[data-page="index"] .zm .zh .go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  color: var(--white);
+  font-weight: 600;
+  border-bottom: 2px solid currentColor;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+[data-page="index"] .zm .zb {
+  position: absolute;
+  z-index: 21;
+  left: var(--edge);
+  right: 0;
+  bottom: clamp(1rem, 4vh, 2.6rem);
+  display: flex;
+  gap: 0.2rem 1.8rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+[data-page="index"] .zm .zb::-webkit-scrollbar {
+  display: none;
+}
+
+[data-page="index"] .zm .zb button {
+  flex: none;
+  min-height: 2.9rem;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--white), var(--white)) 0 88%/0 3px no-repeat;
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-size 0.5s var(--out);
+}
+
+[data-page="index"] .zm .zb button:hover,
+[data-page="index"] .zm .zb button[aria-current="true"] {
+  background-size: 100% 3px;
+}
+
+[data-page="index"] .zm :focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+@media (max-width: 47rem), (orientation: portrait) {
+  [data-page="index"] .zm .pin {
+    --ox: 50%;
+    --oy: 23%;
+  }
+
+  [data-page="index"] .zm .zs {
+    background: linear-gradient(rgba(99, 17, 17, 0.55), rgba(99, 17, 17, 0) 16%, rgba(99, 17, 17, 0) 40%, rgba(99, 17, 17, 0.93) 70%);
+  }
 }

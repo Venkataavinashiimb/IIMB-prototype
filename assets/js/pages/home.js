@@ -88,14 +88,8 @@
     const priOpen = (i) => $$(".pri-p").forEach((li, j) => li.classList.toggle("on", j === i));
     $$("[data-pri-i]").forEach((a) => { const i = +a.dataset.priI; a.addEventListener("mouseenter", () => priOpen(i)); a.addEventListener("focus", () => priOpen(i)); a.addEventListener("click", (e) => { if (matchMedia("(hover: none)").matches && !a.closest(".pri-p").classList.contains("on")) { e.preventDefault(); priOpen(i); } }); });
 
-    /* campus facilities: a list that drives one large photograph (tabs; advances on its own while in view) */
-    const FX = I.facilitiesHome || [];
-    $("[data-fx-list]").innerHTML = FX.map((f, i) => `<button class="fx-tab" type="button" role="tab" id="fx-t${i}" aria-controls="fx-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="fx-k">${esc(f.k)}</span><span class="fx-ar" aria-hidden="true">${icon("arrow")}</span><i class="fx-bar" aria-hidden="true"></i></button>`).join("");
-    $("[data-fx-stage]").innerHTML = FX.map((f, i) => `<figure class="fx-slide${i === 0 ? " on" : ""}" id="fx-p${i}" role="tabpanel" aria-labelledby="fx-t${i}"${i === 0 ? "" : " hidden"}>
-      <span class="fx-img">${J.img(f.img, { want: 1600, sizes: "(min-width: 900px) 58vw, 100vw" })}</span>
-      <figcaption><h3>${esc(f.k)}</h3><p>${esc(f.d)}</p><a href="${f.u}">${f.u.startsWith("page.html") ? "The library pages" : "More on Campus Life"}${icon("arrow")}</a></figcaption>
-      <p class="fx-credit">Photo: ${esc(J.photo(f.img) ? J.photo(f.img).credit : "")}</p></figure>`).join("");
-    fxSetup();
+    /* campus facilities: picture-inside-picture zoom-scroll (Design 2) */
+    zmSetup();
 
     /* events: Interactive Month Calendar (with live current day/date/year) + Red-Highlight Timeline Ledger (up to 5 non-past events) */
     const pad2 = (n) => String(n).padStart(2, "0");
@@ -342,48 +336,63 @@
     g.utils.toArray(".ci-day").forEach((n) => J.countUp(n, { trigger: n, start: "top 97%", once: true }));
   }
 
-  /* Facilities tabs: click, hover (fine pointers) or arrow keys pick a facility; while the section is in view and
-     nobody is pointing at it, it moves on every 6 s (the red bar under the active row shows the time). */
-  function fxSetup() {
-    const box = $("[data-fx]"); if (!box) return;
-    const tabs = $$(".fx-tab", box), slides = $$(".fx-slide", box), g = J.gsap;
-    let cur = 0, timer = 0, inView = false, held = false;
-    const DUR = 6000;
-    const show = (i, user) => {
-      if (i === cur) return;
-      const prev = slides[cur], next = slides[i];
-      tabs[cur].setAttribute("aria-selected", "false"); tabs[cur].tabIndex = -1;
-      tabs[i].setAttribute("aria-selected", "true"); tabs[i].tabIndex = 0;
-      next.hidden = false; next.classList.add("on"); prev.classList.remove("on");
-      if (g) {
-        g.killTweensOf([prev, next]);
-        g.set(next, { zIndex: 2 }); g.set(prev, { zIndex: 1 });
-        g.fromTo(next, { clipPath: i > cur ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "expo.inOut", onComplete: () => { if (!prev.classList.contains("on")) prev.hidden = true; g.set(next, { clearProps: "clipPath" }); } });
-        g.fromTo(J.$("img", next), { scale: 1.14 }, { scale: 1, duration: 1.6, ease: J.ease });
-        g.fromTo(J.$("figcaption", next).children, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, delay: 0.45, ease: J.ease });
-      } else prev.hidden = true;
-      cur = i;
-      if (user) stop(); else arm();
+  /* Campus facilities: picture-inside-picture zoom scroll (Design 2) */
+  function zmSetup() {
+    const zm = $("#fc");
+    if (!zm) return;
+    const zls = $$(".zl", zm), zts = $$(".zt>div", zm), zbs = $$(".zb button", zm);
+    if (!zls.length) return;
+    const calm = J.rm;
+    const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const seg = (p, a, b) => cl((p - a) / (b - a));
+    const smooth = (t) => t * t * (3 - 2 * t);
+    const prog = (r) => cl(-r.top / Math.max(1, r.height - innerHeight));
+    const hold = (p, n, a) => {
+      const x = p * (n - 1), i = Math.min(n - 2, Math.floor(x));
+      return calm ? Math.round(x) : i + smooth(seg(x - i, a, 1 - a));
     };
-    const stop = () => { clearTimeout(timer); box.classList.remove("running"); };
-    const arm = () => {
-      stop();
-      if (J.rm || !inView || held) return;
-      void box.offsetWidth; box.classList.add("running");
-      timer = setTimeout(() => show((cur + 1) % tabs.length), DUR);
+    const jump = (i) => {
+      const r = zm.getBoundingClientRect();
+      const dest = r.top + scrollY + (r.height - innerHeight) * i / Math.max(1, zls.length - 1);
+      if (J.lenis) J.lenis.scrollTo(dest, { duration: 1.2, force: true });
+      else scrollTo({ top: dest, behavior: calm ? "auto" : "smooth" });
     };
-    tabs.forEach((t, i) => {
-      t.addEventListener("click", () => { show(i, true); held = true; });
-      if (!J.touch) t.addEventListener("mouseenter", () => show(i, true));
-      t.addEventListener("keydown", (e) => {
-        const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!k) return;
-        e.preventDefault(); const n = (cur + k + tabs.length) % tabs.length; show(n, true); held = true; tabs[n].focus();
-      });
+
+    zm.style.height = zls.length * 105 + "vh";
+    zls.forEach((z, i) => {
+      z.style.zIndex = String(i);
+      z.addEventListener("click", () => jump(i));
     });
-    box.addEventListener("mouseenter", () => { held = true; stop(); });
-    box.addEventListener("mouseleave", () => { held = false; arm(); });
-    box.addEventListener("focusin", () => { held = true; stop(); });
-    new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) arm(); else stop(); }, { threshold: 0.35 }).observe(box);
+    zbs.forEach((b, i) => b.addEventListener("click", () => jump(i)));
+
+    const renderZoom = (r) => {
+      const n = zls.length, x = hold(prog(r), n, 0.2), cur = Math.round(x), K = 0.3;
+      zls.forEach((z, i) => {
+        const d = i - x;
+        z.style.visibility = d <= -1 || d > 1.999 ? "hidden" : "visible";
+        z.style.transform = `scale(${Math.pow(K, d).toFixed(4)})`;
+      });
+      zts.forEach((e, i) => {
+        const d = x - i, o = calm ? +(i === cur) : 1 - cl(Math.abs(d) * 3 - 0.1);
+        e.style.opacity = String(o);
+        e.style.visibility = o ? "visible" : "hidden";
+        e.style.transform = `translateY(${-d * 90}px)`;
+      });
+      if (zm.dataset.c !== String(cur)) {
+        zm.dataset.c = String(cur);
+        zbs.forEach((b, i) => b.setAttribute("aria-current", String(i === cur)));
+        const b = zbs[cur];
+        if (b && b.parentNode) b.parentNode.scrollTo({ left: b.offsetLeft - 20, behavior: calm ? "auto" : "smooth" });
+      }
+    };
+
+    const tick = () => {
+      const r = zm.getBoundingClientRect();
+      if (r.bottom > -60 && r.top < innerHeight + 60) renderZoom(r);
+      requestAnimationFrame(tick);
+    };
+    renderZoom(zm.getBoundingClientRect());
+    requestAnimationFrame(tick);
   }
 
   J.page(render, intro);
