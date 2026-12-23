@@ -1389,14 +1389,38 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   gap: 0.9rem 1.25rem;
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0.55rem 0 0;
   border: 0;
   align-items: stretch;
+  max-height: 24.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 17, 17, 0.45) rgba(99, 17, 17, 0.08);
+}
+
+[data-page="index"] .calendar .cal-list.ev-ledger::-webkit-scrollbar {
+  width: 6px;
+}
+
+[data-page="index"] .calendar .cal-list.ev-ledger::-webkit-scrollbar-track {
+  background: rgba(99, 17, 17, 0.08);
+  border-radius: 999px;
+}
+
+[data-page="index"] .calendar .cal-list.ev-ledger::-webkit-scrollbar-thumb {
+  background: rgba(99, 17, 17, 0.42);
+  border-radius: 999px;
+}
+
+[data-page="index"] .calendar .cal-list.ev-ledger::-webkit-scrollbar-thumb:hover {
+  background: var(--burgundy);
 }
 
 @media (min-width: 860px) {
   [data-page="index"] .calendar .cal-list.ev-ledger {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 22.8rem;
   }
 }
 

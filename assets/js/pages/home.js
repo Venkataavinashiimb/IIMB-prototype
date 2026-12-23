@@ -91,16 +91,19 @@
     /* campus facilities: picture-inside-picture zoom-scroll (Design 2) */
     zmSetup();
 
-    /* events: Calendar removed; full-width 2-column grid (3 left / 3 right, up to 6 non-past events) */
+    /* events: 2-column grid (3 left + 3 right visible; scrolls up to 5 left + 5 right = max 10) */
     const pad2 = (n) => String(n).padStart(2, "0");
     const now = new Date();
     const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
 
-    const ups = I.events.filter((e) => (e.end || e.start) >= todayIso).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6);
+    const upcoming = I.events.filter((e) => (e.end || e.start) >= todayIso).sort((a, b) => a.start.localeCompare(b.start));
+    const recent = I.events.filter((e) => (e.end || e.start) < todayIso).sort((a, b) => b.start.localeCompare(a.start));
+    const ups = [...upcoming, ...recent].slice(0, 10);
     const calEl = $("[data-cal]");
     const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
     if (calEl) {
+      calEl.setAttribute("data-lenis-prevent", "");
       calEl.innerHTML = ups.length ? ups.map((e, i) => {
         const [yy, m, dd] = e.start.split("-");
         const dow = DAYS_SHORT[new Date(Date.UTC(+yy, +m - 1, +dd)).getUTCDay()];
