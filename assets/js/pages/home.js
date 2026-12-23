@@ -104,6 +104,20 @@
 
     if (calEl) {
       calEl.setAttribute("data-lenis-prevent", "");
+      calEl.addEventListener("wheel", (e) => {
+        const atTop = calEl.scrollTop <= 1;
+        const atBottom = calEl.scrollTop + calEl.clientHeight >= calEl.scrollHeight - 1;
+        const dy = e.deltaY;
+        if ((dy > 0 && atBottom) || (dy < 0 && atTop)) {
+          // Hand scroll seamlessly back to the main page once Events list reaches either end
+          if (J.lenis) {
+            e.preventDefault();
+            J.lenis.scrollTo(window.scrollY + dy, { immediate: true, force: true });
+          }
+          return;
+        }
+        e.stopPropagation();
+      }, { passive: false });
       calEl.innerHTML = ups.length ? ups.map((e, i) => {
         const [yy, m, dd] = e.start.split("-");
         const dow = DAYS_SHORT[new Date(Date.UTC(+yy, +m - 1, +dd)).getUTCDay()];

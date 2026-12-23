@@ -1394,7 +1394,7 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   align-items: stretch;
   max-height: 24.5rem;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(99, 17, 17, 0.45) rgba(99, 17, 17, 0.08);
 }
