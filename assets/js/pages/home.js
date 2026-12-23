@@ -91,16 +91,13 @@
     /* campus facilities: picture-inside-picture zoom-scroll (Design 2) */
     zmSetup();
 
-    /* events: Interactive Month Calendar (with live current day/date/year) + Red-Highlight Timeline Ledger (up to 5 non-past events) */
+    /* events: Calendar removed; full-width 2-column grid (3 left / 3 right, up to 6 non-past events) */
     const pad2 = (n) => String(n).padStart(2, "0");
     const now = new Date();
-    const todayY = now.getFullYear(), todayM = now.getMonth() + 1, todayD = now.getDate();
-    const todayIso = `${todayY}-${pad2(todayM)}-${pad2(todayD)}`;
-    const todayYm = `${todayY}-${pad2(todayM)}`;
+    const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
 
-    const ups = I.events.filter((e) => (e.end || e.start) >= todayIso).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 5);
+    const ups = I.events.filter((e) => (e.end || e.start) >= todayIso).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6);
     const calEl = $("[data-cal]");
-    const monthsEl = $("[data-cal-months]");
     const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
     if (calEl) {
@@ -121,107 +118,6 @@
           <span class="ev-row-go" aria-hidden="true">${icon("arrow")}</span>
         </a></li>`;
       }).join("") : `<li class="cal-item ev-ledger-row"><div class="ev-row-link"><span class="ev-row-main"><span class="ev-row-title">No upcoming events scheduled.</span></span></div></li>`;
-    }
-
-    if (monthsEl) {
-      let viewY = todayY, viewM = todayM;
-      let activeIdx = -1;
-
-      const setMonth = (y, m) => {
-        const d0 = new Date(Date.UTC(y, m - 1, 1));
-        viewY = d0.getUTCFullYear();
-        viewM = d0.getUTCMonth() + 1;
-      };
-
-      const renderCalendar = () => {
-        const y = viewY, m = viewM;
-        const daysInMo = new Date(Date.UTC(y, m, 0)).getUTCDate();
-        const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-        const cells = [];
-        for (let b = 0; b < firstDow; b++) cells.push('<span class="cal-day is-empty" aria-hidden="true"></span>');
-        for (let dNum = 1; dNum <= daysInMo; dNum++) {
-          const iso = `${y}-${pad2(m)}-${pad2(dNum)}`;
-          const isToday = iso === todayIso ? " is-today" : "";
-          const startIdx = ups.findIndex((ev) => ev.start === iso);
-          const rangeIdx = ups.findIndex((ev) => ev.end && iso > ev.start && iso <= ev.end);
-          const rangeEnd = rangeIdx >= 0 && ups[rangeIdx].end === iso;
-          if (startIdx >= 0) {
-            const ev = ups[startIdx];
-            const hasRange = !!(ev.end && ev.end > ev.start);
-            cells.push(`<a class="cal-day has-ev${hasRange ? " range-start" : ""}${isToday}${startIdx === activeIdx ? " is-active" : ""}" href="${u.story(ev.id)}" data-ev-i="${startIdx}" title="${esc(ev.title)}"><span>${dNum}</span></a>`);
-          } else if (rangeIdx >= 0) {
-            cells.push(`<span class="cal-day in-range${rangeEnd ? " range-end" : ""}${isToday}${rangeIdx === activeIdx ? " is-active" : ""}" data-ev-range="${rangeIdx}">${dNum}</span>`);
-          } else {
-            cells.push(`<span class="cal-day${isToday}">${dNum}</span>`);
-          }
-        }
-        monthsEl.innerHTML = `<div class="cal-mo-head">
-          <h3 class="cal-mo-h">${J.monthName(m - 1, false)} ${y}</h3>
-          <div class="cal-nav">
-            <button type="button" class="cal-nav-btn" data-mo-step="-1" aria-label="Previous month"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
-            <button type="button" class="cal-nav-btn" data-mo-step="1" aria-label="Next month"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
-          </div>
-        </div>
-        <div class="cal-wk" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-        <div class="cal-days">${cells.join("")}</div>`;
-
-        $$("[data-mo-step]", monthsEl).forEach((btn) => btn.addEventListener("click", () => {
-          setMonth(viewY, viewM + (+btn.dataset.moStep));
-          activeIdx = -1;
-          renderCalendar();
-          syncRows();
-        }));
-        $$("[data-ev-i]", monthsEl).forEach((el) => {
-          const idx = +el.dataset.evI;
-          el.addEventListener("pointerenter", () => setActive(idx, false));
-          el.addEventListener("pointerleave", () => setActive(-1, false));
-          el.addEventListener("focus", () => setActive(idx, false));
-          el.addEventListener("blur", () => setActive(-1, false));
-        });
-        $$("[data-ev-range]", monthsEl).forEach((el) => {
-          const idx = +el.dataset.evRange;
-          el.addEventListener("pointerenter", () => setActive(idx, false));
-          el.addEventListener("pointerleave", () => setActive(-1, false));
-        });
-      };
-
-      const syncRows = () => {
-        if (!calEl) return;
-        $$("[data-ev-i]", calEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === activeIdx));
-      };
-
-      const setActive = (idx, switchMonth = true) => {
-        if (idx < -1 || idx >= ups.length) return;
-        const changed = activeIdx !== idx;
-        activeIdx = idx;
-        if (idx >= 0) {
-          const evYm = ups[idx].start.slice(0, 7);
-          const [evY, evM] = ups[idx].start.split("-").map(Number);
-          if (switchMonth && evYm >= todayYm && (evY !== viewY || evM !== viewM)) {
-            setMonth(evY, evM);
-            renderCalendar();
-          } else if (changed) {
-            $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evI === idx));
-            $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.toggle("is-active", +el.dataset.evRange === idx));
-          }
-        } else if (changed) {
-          $$("[data-ev-i]", monthsEl).forEach((el) => el.classList.remove("is-active"));
-          $$("[data-ev-range]", monthsEl).forEach((el) => el.classList.remove("is-active"));
-        }
-        syncRows();
-      };
-
-      if (calEl) {
-        $$("[data-ev-i]", calEl).forEach((el) => {
-          const idx = +el.dataset.evI;
-          el.addEventListener("pointerenter", () => setActive(idx, false));
-          el.addEventListener("focusin", () => setActive(idx, false));
-        });
-        calEl.addEventListener("pointerleave", () => setActive(-1, false));
-        calEl.addEventListener("focusout", (e) => { if (!calEl.contains(e.relatedTarget)) setActive(-1, false); });
-      }
-
-      renderCalendar();
     }
 
     /* news: Editorial Broadsheet Grid (Top split feature + 3-col row + Latest News right rail) */
