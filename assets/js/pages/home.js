@@ -1,5 +1,7 @@
 /* Home — cover film, the institution in brief, rankings, programmes carousel, ideas, people, engagement, events, news */
 (() => {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (!location.hash) scrollTo(0, 0);
   const { I, $, $$, esc, icon, u } = J;
   const NEWS_CATS = ["Rankings", "Research", "Programmes", "Partnerships", "Centres", "Institution"]; // institutional news only
 
