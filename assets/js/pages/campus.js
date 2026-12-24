@@ -104,7 +104,7 @@
 
   /* in-page links glide to their section; #clubs, #sport … (old links) open that part of "Find your people" */
   function setupJumps() {
-    const open = (hash) => { const i = L.chapters.findIndex((c) => `#${c.id}` === hash); if (i > -1) { pick(i); return "#find"; } return hash; };
+    const open = (hash) => { const i = L.chapters.findIndex((c) => `#${c.id}` === hash); if (i > -1) { pick(i); return J.small() ? hash : "#find"; } return hash; };
     document.addEventListener("click", (e) => {
       const a = e.target.closest('main a[href^="#"]'); if (!a) return;
       const id = a.getAttribute("href"); if (id.length < 2 || !document.querySelector(id)) return;

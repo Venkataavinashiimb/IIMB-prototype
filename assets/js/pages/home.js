@@ -262,8 +262,8 @@
     const priOpen = (i) => $$(".pri-p").forEach((li, j) => li.classList.toggle("on", j === i));
     $$("[data-pri-i]").forEach((a) => { const i = +a.dataset.priI; a.addEventListener("mouseenter", () => priOpen(i)); a.addEventListener("focus", () => priOpen(i)); a.addEventListener("click", (e) => { if (matchMedia("(hover: none)").matches && !a.closest(".pri-p").classList.contains("on")) { e.preventDefault(); priOpen(i); } }); });
 
-    /* campus facilities: picture-inside-picture zoom-scroll (Design 2) */
-    zmSetup();
+    /* campus facilities: full-bleed cinema parallax filmstrip */
+    cfSetup();
 
     /* events: 2-column grid (3 left + 3 right visible; scrolls up to 5 left + 5 right = max 10) */
     const pad2 = (n) => String(n).padStart(2, "0");
@@ -383,9 +383,8 @@
 
     /* rankings: the headline figure lands with a red rule; rows draw their rules in sequence */
     J.rankFigIn();
-    /* campus facilities: the stage opens from the bottom, the list rows follow */
-    g.fromTo(".fx-stage", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "expo.inOut", clearProps: "clipPath", scrollTrigger: { trigger: ".fx", start: "top 85%", once: true } });
-    g.fromTo(".fx-tab", { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: J.ease, stagger: 0.06, delay: 0.3, scrollTrigger: { trigger: ".fx", start: "top 85%", once: true } });
+    /* campus facilities: reveal the cinema filmstrip */
+    g.fromTo(".cf-viewport", { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: J.ease, clearProps: "transform,opacity,visibility", scrollTrigger: { trigger: ".facilities", start: "top 84%", once: true } });
     g.fromTo(".rk-row", { "--rw": 0, autoAlpha: 0, x: 24 }, { "--rw": 1, autoAlpha: 1, x: 0, duration: 0.8, ease: J.ease, stagger: 0.07, scrollTrigger: { trigger: ".rk-list", start: "top 94%", once: true } });
     g.fromTo(".adv-i", { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: J.ease, stagger: 0.08, scrollTrigger: { trigger: ".adv-list", start: "top 95%", once: true } });
 
@@ -398,63 +397,188 @@
     g.utils.toArray(".ci-day").forEach((n) => J.countUp(n, { trigger: n, start: "top 97%", once: true }));
   }
 
-  /* Campus facilities: picture-inside-picture zoom scroll (Design 2) */
-  function zmSetup() {
-    const zm = $("#fc");
-    if (!zm) return;
-    const zls = $$(".zl", zm), zts = $$(".zt>div", zm), zbs = $$(".zb button", zm);
-    if (!zls.length) return;
-    const calm = J.rm;
-    const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    const seg = (p, a, b) => cl((p - a) / (b - a));
-    const smooth = (t) => t * t * (3 - 2 * t);
-    const prog = (r) => cl(-r.top / Math.max(1, r.height - innerHeight));
-    const hold = (p, n, a) => {
-      const x = p * (n - 1), i = Math.min(n - 2, Math.floor(x));
-      return calm ? Math.round(x) : i + smooth(seg(x - i, a, 1 - a));
-    };
-    const jump = (i) => {
-      const r = zm.getBoundingClientRect();
-      const dest = r.top + scrollY + (r.height - innerHeight) * i / Math.max(1, zls.length - 1);
-      if (J.lenis) J.lenis.scrollTo(dest, { duration: 1.2, force: true });
-      else scrollTo({ top: dest, behavior: calm ? "auto" : "smooth" });
+  /* Campus facilities: infinite circular parallax filmstrip with drag momentum & auto-rotation */
+  function cfSetup() {
+    const stage = $("[data-cf-stage]");
+    if (!stage) return;
+    const viewport = $("[data-cf-viewport]", stage);
+    const track = $("[data-cf-track]", stage);
+    const slides = $$("[data-cf-slide]", stage);
+    const panels = $$(".cf-panel", stage);
+    const ctaEl = $("[data-cf-cta]", stage);
+    const prevBtn = $("[data-cf-prev]", stage);
+    const nextBtn = $("[data-cf-next]", stage);
+    const n = slides.length;
+    if (!n || !viewport || !track) return;
+
+    let pos = 0;        // continuous animated slide index
+    let targetPos = 0;  // destination slide index
+    let cur = 0;
+    let slideW = 640;
+    let gap = 24;
+    let hovered = false;
+    let focused = false;
+    let dragging = false;
+    let raf = 0;
+    let autoTimer = 0;
+
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const mod = (a, m) => ((a % m) + m) % m;
+    const wrapDist = (i, p) => {
+      let d = mod(i - p, n);
+      if (d > n / 2) d -= n;
+      return d;
     };
 
-    zm.style.height = zls.length * 105 + "vh";
-    zls.forEach((z, i) => {
-      z.style.zIndex = String(i);
-      z.addEventListener("click", () => jump(i));
-    });
-    zbs.forEach((b, i) => b.addEventListener("click", () => jump(i)));
+    const measure = () => {
+      slideW = slides[0].offsetWidth || 640;
+      const slideH = slides[0].offsetHeight || Math.round(slideW * 9 / 16);
+      track.style.height = `${slideH}px`;
+      const vw = viewport.clientWidth || innerWidth;
+      gap = parseFloat(getComputedStyle(track).columnGap) || clamp(vw * 0.02, 14, 28);
+      render();
+    };
 
-    const renderZoom = (r) => {
-      const n = zls.length, x = hold(prog(r), n, 0.2), cur = Math.round(x), K = 0.3;
-      zls.forEach((z, i) => {
-        const d = i - x;
-        z.style.visibility = d <= -1 || d > 1.999 ? "hidden" : "visible";
-        z.style.transform = `scale(${Math.pow(K, d).toFixed(4)})`;
+    const render = () => {
+      const step = slideW * 0.96 + gap;
+
+      slides.forEach((s, i) => {
+        const dist = wrapDist(i, pos);
+        const abs = Math.abs(dist);
+        const tx = dist * step;
+        const sc = clamp(1 - abs * 0.08, 0.84, 1);
+        const op = abs <= 1.2
+          ? clamp(1 - abs * 0.46, 0.44, 1)
+          : clamp(0.448 * (1 - (abs - 1.2) / 1.3), 0, 0.45);
+        s.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0) scale(${sc.toFixed(3)})`;
+        s.style.opacity = op.toFixed(3);
+        s.style.zIndex = String(10 - Math.min(9, Math.round(abs * 2)));
+        s.style.pointerEvents = abs < 1.6 ? "auto" : "none";
+        s.style.setProperty("--px", clamp(dist * -5.2, -7.5, 7.5).toFixed(2));
       });
-      zts.forEach((e, i) => {
-        const d = x - i, o = calm ? +(i === cur) : 1 - cl(Math.abs(d) * 3 - 0.1);
-        e.style.opacity = String(o);
-        e.style.visibility = o ? "visible" : "hidden";
-        e.style.transform = `translateY(${-d * 90}px)`;
-      });
-      if (zm.dataset.c !== String(cur)) {
-        zm.dataset.c = String(cur);
-        zbs.forEach((b, i) => b.setAttribute("aria-current", String(i === cur)));
-        const b = zbs[cur];
-        if (b && b.parentNode) b.parentNode.scrollTo({ left: b.offsetLeft - 20, behavior: calm ? "auto" : "smooth" });
-      }
     };
 
     const tick = () => {
-      const r = zm.getBoundingClientRect();
-      if (r.bottom > -60 && r.top < innerHeight + 60) renderZoom(r);
-      requestAnimationFrame(tick);
+      const diff = targetPos - pos;
+      if (dragging || Math.abs(diff) > 0.002) {
+        if (!dragging) pos += diff * (J.rm ? 1 : 0.12);
+        render();
+        raf = requestAnimationFrame(tick);
+      } else {
+        pos = targetPos;
+        render();
+        raf = 0;
+      }
     };
-    renderZoom(zm.getBoundingClientRect());
-    requestAnimationFrame(tick);
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+    const updateUI = (idx) => {
+      cur = mod(idx, n);
+      slides.forEach((s, i) => s.classList.toggle("is-active", i === cur));
+      panels.forEach((p, i) => {
+        const on = i === cur;
+        p.hidden = !on;
+        p.classList.toggle("is-active", on);
+      });
+      if (ctaEl && slides[cur]) ctaEl.href = slides[cur].dataset.href || "campus.html";
+    };
+
+    const scheduleAuto = () => {
+      clearTimeout(autoTimer);
+      if (J.rm || hovered || focused || dragging) return;
+      autoTimer = setTimeout(() => goBy(1), 5500);
+    };
+
+    const goBy = (delta) => {
+      targetPos = Math.round(targetPos) + delta;
+      updateUI(targetPos);
+      kick();
+      scheduleAuto();
+    };
+
+    const go = (idx) => {
+      const base = Math.round(targetPos);
+      targetPos = base + wrapDist(mod(idx, n), base);
+      updateUI(targetPos);
+      kick();
+      scheduleAuto();
+    };
+
+    stage.addEventListener("mouseenter", () => { hovered = true; clearTimeout(autoTimer); });
+    stage.addEventListener("mouseleave", () => { hovered = false; scheduleAuto(); });
+    stage.addEventListener("focusin", () => { focused = true; clearTimeout(autoTimer); });
+    stage.addEventListener("focusout", (e) => {
+      if (!stage.contains(e.relatedTarget)) { focused = false; scheduleAuto(); }
+    });
+
+    viewport.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); goBy(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); goBy(-1); }
+      else if (e.key === "Home") { e.preventDefault(); go(0); }
+      else if (e.key === "End") { e.preventDefault(); go(n - 1); }
+    });
+
+    if (prevBtn) prevBtn.addEventListener("click", () => goBy(-1));
+    if (nextBtn) nextBtn.addEventListener("click", () => goBy(1));
+
+    /* Pointer drag with infinite circular rotation & velocity flick + click side slide */
+    let sx = 0, startPos = 0, lastX = 0, lastT = 0, vel = 0, moved = 0;
+
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      sx = e.clientX; lastX = e.clientX; lastT = performance.now();
+      startPos = pos; vel = 0; moved = 0;
+      clearTimeout(autoTimer);
+      viewport.classList.add("is-dragging");
+      viewport.setPointerCapture(e.pointerId);
+      kick();
+    });
+
+    viewport.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dx = e.clientX - sx;
+      moved = Math.max(moved, Math.abs(dx));
+      const dt = Math.max(1, now - lastT);
+      vel = (e.clientX - lastX) / dt;
+      lastX = e.clientX; lastT = now;
+      pos = startPos - dx / Math.max(120, slideW * 0.96 + gap);
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      viewport.classList.remove("is-dragging");
+      try { viewport.releasePointerCapture(e.pointerId); } catch (_) { }
+      if (moved < 8) {
+        const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-cf-slide]");
+        const hitIdx = hit ? +hit.dataset.cfSlide : -1;
+        if (hitIdx >= 0 && hitIdx !== cur) go(hitIdx);
+        else if (hitIdx === cur && slides[cur]?.dataset.href) location.href = slides[cur].dataset.href;
+        else goBy(1);
+      } else {
+        const dest = Math.round(pos - vel * 0.48);
+        targetPos = dest;
+        updateUI(dest);
+        kick();
+        scheduleAuto();
+      }
+    };
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+
+    viewport.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20) {
+        e.preventDefault();
+        goBy(e.deltaX > 0 ? 1 : -1);
+      }
+    }, { passive: false });
+
+    addEventListener("resize", measure);
+    measure();
+    updateUI(0);
+    scheduleAuto();
   }
 
   J.page(render, intro);

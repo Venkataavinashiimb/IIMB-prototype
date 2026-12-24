@@ -10,7 +10,7 @@
 <link rel="preload" href="assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/journal.css?v=149237cc">
-<link rel="stylesheet" href="assets/css/pages.css?v=3db962ff">
+<link rel="stylesheet" href="assets/css/pages.css?v=2caf2d6c">
 <script>(function(d){var h=d.documentElement;h.classList.add('js');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm){h.classList.add('mp');setTimeout(function(){h.classList.remove('mp');h.classList.remove('leaf-in')},3500)}try{var fz=localStorage.getItem('j-fs');if(fz)h.style.fontSize=fz+'%';if(!rm&&sessionStorage.getItem('j-leaf'))h.classList.add('leaf-in');if(localStorage.getItem('j-lang')==='hi'){h.lang='hi';h.classList.add('lang-hi')}}catch(e){}})(document)</script>
 </head>
 <body data-page="index">
@@ -354,34 +354,98 @@
   </div>
 </section>
 
-<section class="zm" id="fc" data-keep-bg aria-labelledby="fc-h">
-  <div class="pin">
-    <div class="zh">
-      <h2 id="fc-h">Campus facilities</h2>
-      <a class="go" href="campus.html">Explore campus life<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<section class="section facilities" id="fc" aria-labelledby="fc-h">
+  <div class="wrap">
+    <div class="cf-head">
+      <div class="cf-head-main">
+        <p class="cf-eyebrow">Life on Campus</p>
+        <h2 class="h1" id="fc-h" data-split>Campus facilities</h2>
+      </div>
+      <a class="cf-explore" href="campus.html"><span>Explore campus life</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
     </div>
-    <div class="zl"><img src="assets/img/life/lib-floor-1600.jpg" alt="Library at IIM Bangalore"></div>
-    <div class="zl"><img src="assets/img/life/life-audit-782.jpg" alt="Auditorium at IIM Bangalore"></div>
-    <div class="zl"><img src="assets/img/sport-1600.jpg" alt="Sports facilities at IIM Bangalore"></div>
-    <div class="zl"><img src="assets/img/life/life-room-1600.jpg" alt="Student accommodation at IIM Bangalore"></div>
-    <div class="zl"><img src="assets/img/life/life-dining-1185.jpg" alt="Cafeteria at IIM Bangalore"></div>
-    <div class="zl"><img src="assets/img/life/life-dhwani-1000.jpg" alt="Music room at IIM Bangalore"></div>
-    <div class="zs"></div>
-    <div class="zt">
-      <div><h3>Library</h3><p>The library is home to an exceptional collection of world-class books by renowned authors, a rarity in most institutions.</p><a class="b w" href="page.html?id=library">Learn more<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-      <div><h3>Auditorium</h3><p>IIM Bangalore boasts one of the finest auditoriums for teaching of all kinds, offering a top-notch learning environment.</p><a class="b w" href="campus.html#learn">Learn more<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-      <div><h3>Sports Facilities</h3><p>With a strong focus on the overall development of the student’s personality, IIMB has robust sporting infrastructure: soccer, cricket, tennis, basketball, volleyball, throwball, badminton and indoor games.</p><a class="b w" href="campus.html#sport">Learn more<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-      <div><h3>Student Accommodation</h3><p>Student accommodation at IIMB offers comfort and community, a nurturing environment that supports every student’s intellectual journey.</p><a class="b w" href="campus.html#living">Learn more<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-      <div><h3>Cafeteria</h3><p>The IIMB Cafeteria caters to a diverse spectrum of palates, and student services ensure that every need, academic or personal, is met with care.</p><a class="b w" href="campus.html#food">Learn more<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-      <div><h3>Music Room</h3><p>IIMB values music deeply, guiding students in playing instruments and in using music to cultivate calm.</p><a class="b w" href="campus.html#arts">Learn more<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  </div>
+
+  <div class="cf-reel" data-cf-stage>
+    <div class="cf-viewport" data-cf-viewport tabindex="0" aria-label="Campus facilities filmstrip — drag, click a side photo, or use arrow keys">
+      <div class="cf-track" data-cf-track>
+        <figure class="cf-slide is-active" data-cf-slide="0" data-href="page.html?id=library">
+          <div class="cf-frame">
+            <img src="assets/img/life/lib-floor-1600.jpg" width="1600" height="715" alt="Library reading floor at IIM Bangalore" draggable="false" loading="lazy" decoding="async">
+            <span class="cf-chip" aria-hidden="true">01 · Study &amp; Archives</span>
+          </div>
+        </figure>
+        <figure class="cf-slide" data-cf-slide="1" data-href="campus.html#learn">
+          <div class="cf-frame">
+            <img src="assets/img/life/life-audit-782.jpg" width="782" height="523" alt="Auditorium session at IIM Bangalore" draggable="false" loading="lazy" decoding="async">
+            <span class="cf-chip" aria-hidden="true">02 · Teaching &amp; Symposia</span>
+          </div>
+        </figure>
+        <figure class="cf-slide" data-cf-slide="2" data-href="campus.html#sport">
+          <div class="cf-frame">
+            <img src="assets/img/sport-1600.jpg" width="1600" height="833" alt="Sports facilities at IIM Bangalore" draggable="false" loading="lazy" decoding="async">
+            <span class="cf-chip" aria-hidden="true">03 · Wellness &amp; Athletics</span>
+          </div>
+        </figure>
+        <figure class="cf-slide" data-cf-slide="3" data-href="campus.html#living">
+          <div class="cf-frame">
+            <img src="assets/img/life/life-room-1600.jpg" width="1600" height="609" alt="Student accommodation at IIM Bangalore" draggable="false" loading="lazy" decoding="async">
+            <span class="cf-chip" aria-hidden="true">04 · Residential Life</span>
+          </div>
+        </figure>
+        <figure class="cf-slide" data-cf-slide="4" data-href="campus.html#food">
+          <div class="cf-frame">
+            <img src="assets/img/life/life-dining-1185.jpg" width="1185" height="790" alt="Cafeteria at IIM Bangalore" draggable="false" loading="lazy" decoding="async">
+            <span class="cf-chip" aria-hidden="true">05 · Dining &amp; Care</span>
+          </div>
+        </figure>
+        <figure class="cf-slide" data-cf-slide="5" data-href="campus.html#arts">
+          <div class="cf-frame">
+            <img src="assets/img/life/life-dhwani-1000.jpg" width="1000" height="440" alt="Music room at IIM Bangalore" draggable="false" loading="lazy" decoding="async">
+            <span class="cf-chip" aria-hidden="true">06 · Arts &amp; Calm</span>
+          </div>
+        </figure>
+      </div>
     </div>
-    <div class="zb">
-      <button type="button">Library</button>
-      <button type="button">Auditorium</button>
-      <button type="button">Sports Facilities</button>
-      <button type="button">Student Accommodation</button>
-      <button type="button">Cafeteria</button>
-      <button type="button">Music Room</button>
+
+    <div class="wrap">
+      <div class="cf-info">
+        <div class="cf-info-left">
+          <div class="cf-panels">
+            <div class="cf-panel is-active" id="cf-panel-0">
+              <div class="cf-title-mask"><h3 class="cf-title"><a href="page.html?id=library">Library</a></h3></div>
+              <p class="cf-desc">The library is home to an exceptional collection of world-class books by renowned authors, a rarity in most institutions.</p>
+            </div>
+            <div class="cf-panel" id="cf-panel-1" hidden>
+              <div class="cf-title-mask"><h3 class="cf-title"><a href="campus.html#learn">Auditorium</a></h3></div>
+              <p class="cf-desc">IIM Bangalore boasts one of the finest auditoriums for teaching of all kinds, offering a top-notch learning environment.</p>
+            </div>
+            <div class="cf-panel" id="cf-panel-2" hidden>
+              <div class="cf-title-mask"><h3 class="cf-title"><a href="campus.html#sport">Sports Facilities</a></h3></div>
+              <p class="cf-desc">With a strong focus on the overall development of the student’s personality, IIMB has robust sporting infrastructure: soccer, cricket, tennis, basketball, volleyball, throwball, badminton and indoor games.</p>
+            </div>
+            <div class="cf-panel" id="cf-panel-3" hidden>
+              <div class="cf-title-mask"><h3 class="cf-title"><a href="campus.html#living">Student Accommodation</a></h3></div>
+              <p class="cf-desc">Student accommodation at IIMB offers comfort and community, a nurturing environment that supports every student’s intellectual journey.</p>
+            </div>
+            <div class="cf-panel" id="cf-panel-4" hidden>
+              <div class="cf-title-mask"><h3 class="cf-title"><a href="campus.html#food">Cafeteria</a></h3></div>
+              <p class="cf-desc">The IIMB Cafeteria caters to a diverse spectrum of palates, and student services ensure that every need, academic or personal, is met with care.</p>
+            </div>
+            <div class="cf-panel" id="cf-panel-5" hidden>
+              <div class="cf-title-mask"><h3 class="cf-title"><a href="campus.html#arts">Music Room</a></h3></div>
+              <p class="cf-desc">IIMB values music deeply, guiding students in playing instruments and in using music to cultivate calm.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cf-info-right">
+          <a class="cf-cta" href="page.html?id=library" data-cf-cta><span>Learn more</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <div class="cf-nav">
+            <button type="button" class="cf-btn" data-cf-prev aria-label="Previous facility"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+            <button type="button" class="cf-btn" data-cf-next aria-label="Next facility"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -468,6 +532,6 @@
 <script src="assets/vendor/ScrollTrigger.min.js?v=7c53b58b" defer></script>
 <script src="assets/vendor/lenis.min.js?v=752f4a28" defer></script>
 <script src="assets/js/core.js?v=c08fdfce" defer></script>
-<script src="assets/js/pages/home.js?v=3f014d4e" defer></script>
+<script src="assets/js/pages/home.js?v=5a6be730" defer></script>
 </body>
 </html>
