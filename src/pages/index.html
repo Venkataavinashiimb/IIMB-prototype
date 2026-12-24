@@ -51,23 +51,103 @@
 
 <section class="section pr" id="pr" aria-labelledby="pc-h">
   <div class="wrap">
-    <div class="hd">
+    <div class="hd pr-hd">
       <h2 class="h1" id="pc-h" data-split>Explore our Programmes</h2>
+      <div class="pr-iam" data-pr-iam>
+        <span class="pr-iam-lbl" id="pr-iam-lbl">I am</span>
+        <div class="pr-dd">
+          <button type="button" class="pr-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="pr-iam-lbl pr-dd-val">
+            <span id="pr-dd-val" data-pr-dd-val>Select</span>
+            <svg class="ico pr-dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="pr-dd-menu" role="listbox" aria-label="Filter programmes by audience" hidden>
+            <li role="option" data-aud-opt="all" aria-selected="true" tabindex="0">All programmes</li>
+            <li role="option" data-aud-opt="school" aria-selected="false" tabindex="-1">finishing school</li>
+            <li role="option" data-aud-opt="graduate" aria-selected="false" tabindex="-1">a graduate</li>
+            <li role="option" data-aud-opt="professional" aria-selected="false" tabindex="-1">a working professional</li>
+            <li role="option" data-aud-opt="public" aria-selected="false" tabindex="-1">in public service</li>
+            <li role="option" data-aud-opt="researcher" aria-selected="false" tabindex="-1">a future researcher</li>
+            <li role="option" data-aud-opt="organisation" aria-selected="false" tabindex="-1">an organisation</li>
+          </ul>
+        </div>
+      </div>
     </div>
-    <ul class="pgs" id="pgs">
-      <li class="pg lg" data-aud="graduate"><a href="programme.html?id=pgp"><img src="assets/img/hr-pgp-batch-1500.jpg" alt="" loading="lazy"><span class="pg-t"><b>PGP</b><span class="pg-n">Post Graduate Programme in Management</span><span class="pg-x"><span><span class="pg-m">Two years · six trimesters with a summer project</span><span class="pg-d">The two-year full-time residential programme is designed to equip students to take on leadership roles in an increasingly complex and dynamic global scenario.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg" data-aud="graduate"><a href="programme.html?id=pgpba"><img src="assets/img/hr-pgpba-class-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>PGPBA</b><span class="pg-n">Post Graduate Programme in Business Analytics</span><span class="pg-x"><span><span class="pg-m">Two years</span><span class="pg-d">Designed to equip students to take on leadership roles in using analytics and artificial intelligence.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg" data-aud="professional"><a href="programme.html?id=epgp"><img src="assets/img/hr-epgp-batch-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>EPGP</b><span class="pg-n">Executive Post Graduate Programme in Management</span><span class="pg-x"><span><span class="pg-m">One year, with a two-week international immersion</span><span class="pg-d">An intensive one-year residential MBA for professionals with a minimum of five years of work experience, preparing them for senior management roles.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg" data-aud="professional"><a href="programme.html?id=pgpem"><img src="assets/img/hr-pgpem-batch-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>PGPEM</b><span class="pg-n">Post Graduate Programme in Enterprise Management</span><span class="pg-x"><span><span class="pg-m">Two years minimum, up to five years</span><span class="pg-d">Launched in 1998, the programme is rigorous and scheduled on weekends to make it accessible to those who do not want to leave their jobs while pursuing a master’s degree.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg" data-aud="professional public"><a href="programme.html?id=pgppm"><img src="assets/img/hr-pgppm-class-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>PGPPM</b><span class="pg-n">Post Graduate Programme in Public Policy and Management</span><span class="pg-x"><span><span class="pg-m">14 months</span><span class="pg-d">IIMB’s primary educational engagement in the public policy arena, designed for working professionals from the civil services, social, infrastructural, CSR, consulting and other service sectors.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg" data-aud="researcher"><a href="programme.html?id=phd"><img src="assets/img/phd-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>PhD</b><span class="pg-n">Doctoral Programme</span><span class="pg-x"><span><span class="pg-m">Five years</span><span class="pg-d">We train individuals who will excel in their area of research through publication of high-quality work of international standard.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg" data-aud="researcher"><a href="programme.html?id=nsr-predoc"><img src="assets/img/hr-predoc-steps-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>NSR Pre-doc</b><span class="pg-n">N. S. Ramaswamy Pre-doctoral Fellowship</span><span class="pg-x"><span><span class="pg-m">One year</span><span class="pg-d">Launched in 2018 and instituted with the aim of increasing the social diversity of management academia in India.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg lg" data-aud="public organisation"><a href="programme.html?id=executive-education"><img src="assets/img/exec-ed-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>Exec Ed</b><span class="pg-n">Executive Education Programmes</span><span class="pg-x"><span><span class="pg-m">Days to months</span><span class="pg-d">Short-duration, long-duration and custom programmes for working professionals and organisations, taught on the Bannerghatta Road campus.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg" data-aud="school"><a href="programme.html?id=bsc-data-sciences"><img src="assets/img/ug-students-1-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>BSc DS</b><span class="pg-n">BSc (Honours) in Data Sciences</span><span class="pg-x"><span><span class="pg-m">Four years</span><span class="pg-d">A full-time undergraduate Data Sciences programme with an Economics minor, blending stochastic processes, algorithms, data structures and psychology with applied business learning.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg" data-aud="school"><a href="programme.html?id=bsc-economics"><img src="assets/img/ug-students-2-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>BSc Econ</b><span class="pg-n">BSc (Honours) in Economics</span><span class="pg-x"><span><span class="pg-m">Four years</span><span class="pg-d">A full-time undergraduate Economics programme with a Data Science minor, combining economic theory with statistical inference, econometrics and behavioural insights.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg wd" data-aud="school"><a href="programme.html?id=bba-dbe"><img src="assets/img/main-block-1600.jpg" alt="" loading="lazy"><span class="pg-t"><b>BBA DBE</b><span class="pg-n">BBA in Digital Business and Entrepreneurship</span><span class="pg-x"><span><span class="pg-m">Three years</span><span class="pg-d">An online, innovative, market-aligned three-year degree programme to equip future leaders for the digital economy.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
-      <li class="pg all"><a href="programmes.html"><b>View all programmes</b><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-    </ul>
+    <div class="pg-overview" id="pg-overview" aria-label="Programme categories">
+      <article class="pg-ov-card" data-pg-open="pgp" role="button" tabindex="0" aria-label="Open MBA and Masters Programmes">
+        <div class="pg-ov-body">
+          <h3 class="pg-ov-title">MBA &amp; Masters Programmes</h3>
+          <p class="pg-ov-desc">Flagship full-time, weekend, analytics and public policy master’s programmes designed for future leaders.</p>
+          <a class="pg-ov-read" href="https://www.iimb.ac.in/programmes/"><span>Read more</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="pg-ov-media">
+          <img src="assets/img/hr-pgp-batch-1500.jpg" alt="MBA and Masters Programmes" loading="lazy">
+        </div>
+      </article>
+      <article class="pg-ov-card" data-pg-open="phd" role="button" tabindex="0" aria-label="Open Doctoral Programme">
+        <div class="pg-ov-body">
+          <h3 class="pg-ov-title">Doctoral Programme</h3>
+          <p class="pg-ov-desc">We train individuals who will excel in their area of research through publication of high-quality work of international standard.</p>
+          <a class="pg-ov-read" href="https://www.iimb.ac.in/programmes/doctoral-programme"><span>Read more</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="pg-ov-media">
+          <img src="assets/img/phd-800.jpg" alt="Doctoral Programme" loading="lazy">
+        </div>
+      </article>
+      <article class="pg-ov-card" data-pg-open="certificate" role="button" tabindex="0" aria-label="Open Certificate Programme">
+        <div class="pg-ov-body">
+          <h3 class="pg-ov-title">Certificate Programme</h3>
+          <p class="pg-ov-desc">Focused fellowship and certificate pathways designed to broaden academic and professional excellence.</p>
+          <a class="pg-ov-read" href="https://www.iimb.ac.in/programmes/nsrpredoc"><span>Read more</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="pg-ov-media">
+          <img src="assets/img/hr-predoc-steps-800.jpg" alt="Certificate Programme" loading="lazy">
+        </div>
+      </article>
+      <article class="pg-ov-card" data-pg-open="ug" role="button" tabindex="0" aria-label="Open UG Programmes">
+        <div class="pg-ov-body">
+          <h3 class="pg-ov-title">UG Programmes</h3>
+          <p class="pg-ov-desc">Undergraduate degree programmes in Data Sciences, Economics, and Digital Business &amp; Entrepreneurship.</p>
+          <a class="pg-ov-read" href="https://www.iimb.ac.in/programmes"><span>Read more</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="pg-ov-media">
+          <img src="assets/img/ug-students-1-800.jpg" alt="UG Programmes" loading="lazy">
+        </div>
+      </article>
+      <article class="pg-ov-card" data-pg-open="exec" role="button" tabindex="0" aria-label="Open Executive Education">
+        <div class="pg-ov-body">
+          <h3 class="pg-ov-title">Executive Education</h3>
+          <p class="pg-ov-desc">Executive education refers to academic programs specialized for working professionals.</p>
+          <a class="pg-ov-read" href="https://eep.iimb.ac.in/"><span>Read more</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="pg-ov-media">
+          <img src="assets/img/exec-ed-800.jpg" alt="Executive Education" loading="lazy">
+        </div>
+      </article>
+    </div>
+    <div class="pg-detail" id="pg-detail" hidden>
+      <div class="fl">
+        <div class="chs" role="group" aria-label="Filter programmes">
+          <button type="button" class="chip" data-pg-filter="pgp" aria-pressed="false">MBA &amp; Masters</button>
+          <button type="button" class="chip" data-pg-filter="phd" aria-pressed="false">Doctoral Programme</button>
+          <button type="button" class="chip" data-pg-filter="certificate" aria-pressed="false">Certificate Programme</button>
+          <button type="button" class="chip" data-pg-filter="ug" aria-pressed="false">UG Programmes</button>
+          <button type="button" class="chip" data-pg-filter="exec" aria-pressed="false">Executive Education</button>
+        </div>
+      </div>
+      <ul class="pgs few" id="pgs">
+        <li class="pg lg" data-cat="pgp" data-aud="graduate"><a href="programme.html?id=pgp"><img src="assets/img/hr-pgp-batch-1500.jpg" alt="" loading="lazy"><span class="pg-t"><b>PGP</b><span class="pg-n">Post Graduate Programme in Management</span><span class="pg-x"><span><span class="pg-m">Two years · six trimesters with a summer project</span><span class="pg-d">The two-year full-time residential programme is designed to equip students to take on leadership roles in an increasingly complex and dynamic global scenario.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg" data-cat="pgp" data-aud="graduate"><a href="programme.html?id=pgpba"><img src="assets/img/hr-pgpba-class-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>PGPBA</b><span class="pg-n">Post Graduate Programme in Business Analytics</span><span class="pg-x"><span><span class="pg-m">Two years</span><span class="pg-d">Designed to equip students to take on leadership roles in using analytics and artificial intelligence.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg" data-cat="pgp" data-aud="professional"><a href="programme.html?id=epgp"><img src="assets/img/hr-epgp-batch-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>EPGP</b><span class="pg-n">Executive Post Graduate Programme in Management</span><span class="pg-x"><span><span class="pg-m">One year, with a two-week international immersion</span><span class="pg-d">An intensive one-year residential MBA for professionals with a minimum of five years of work experience, preparing them for senior management roles.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg" data-cat="pgp" data-aud="professional"><a href="programme.html?id=pgpem"><img src="assets/img/hr-pgpem-batch-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>PGPEM</b><span class="pg-n">Post Graduate Programme in Enterprise Management</span><span class="pg-x"><span><span class="pg-m">Two years minimum, up to five years</span><span class="pg-d">Launched in 1998, the programme is rigorous and scheduled on weekends to make it accessible to those who do not want to leave their jobs while pursuing a master’s degree.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg" data-cat="pgp" data-aud="professional public"><a href="programme.html?id=pgppm"><img src="assets/img/hr-pgppm-class-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>PGPPM</b><span class="pg-n">Post Graduate Programme in Public Policy and Management</span><span class="pg-x"><span><span class="pg-m">14 months</span><span class="pg-d">IIMB’s primary educational engagement in the public policy arena, designed for working professionals from the civil services, social, infrastructural, CSR, consulting and other service sectors.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg" data-cat="phd" data-aud="researcher"><a href="programme.html?id=phd"><img src="assets/img/phd-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>PhD</b><span class="pg-n">Doctoral Programme</span><span class="pg-x"><span><span class="pg-m">Five years</span><span class="pg-d">We train individuals who will excel in their area of research through publication of high-quality work of international standard.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg" data-cat="certificate" data-aud="researcher"><a href="programme.html?id=nsr-predoc"><img src="assets/img/hr-predoc-steps-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>NSR Pre-doc</b><span class="pg-n">N. S. Ramaswamy Pre-doctoral Fellowship</span><span class="pg-x"><span><span class="pg-m">One year</span><span class="pg-d">Launched in 2018 and instituted with the aim of increasing the social diversity of management academia in India.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg lg" data-cat="exec" data-aud="public organisation"><a href="programme.html?id=executive-education"><img src="assets/img/exec-ed-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>Exec Ed</b><span class="pg-n">Executive Education Programmes</span><span class="pg-x"><span><span class="pg-m">Days to months</span><span class="pg-d">Executive education refers to academic programs specialized for working professionals.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg" data-cat="ug" data-aud="school"><a href="programme.html?id=bsc-data-sciences"><img src="assets/img/ug-students-1-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>BSc DS</b><span class="pg-n">BSc (Honours) in Data Sciences</span><span class="pg-x"><span><span class="pg-m">Four years</span><span class="pg-d">A full-time undergraduate Data Sciences programme with an Economics minor, blending stochastic processes, algorithms, data structures and psychology with applied business learning.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg" data-cat="ug" data-aud="school"><a href="programme.html?id=bsc-economics"><img src="assets/img/ug-students-2-800.jpg" alt="" loading="lazy"><span class="pg-t"><b>BSc Econ</b><span class="pg-n">BSc (Honours) in Economics</span><span class="pg-x"><span><span class="pg-m">Four years</span><span class="pg-d">A full-time undergraduate Economics programme with a Data Science minor, combining economic theory with statistical inference, econometrics and behavioural insights.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+        <li class="pg wd" data-cat="ug" data-aud="school"><a href="programme.html?id=bba-dbe"><img src="assets/img/main-block-1600.jpg" alt="" loading="lazy"><span class="pg-t"><b>BBA DBE</b><span class="pg-n">BBA in Digital Business and Entrepreneurship</span><span class="pg-x"><span><span class="pg-m">Three years</span><span class="pg-d">An online, innovative, market-aligned three-year degree programme to equip future leaders for the digital economy.</span></span></span><span class="pg-know">Know More <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a></li>
+      </ul>
+    </div>
     <p class="vh" id="pgl" aria-live="polite"></p>
   </div>
 </section>
@@ -120,19 +200,19 @@
         <p class="ach-meta"><span class="ach-badge"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><span>9 July 2026</span></p>
         <h3 class="ach-t"><span>PhD scholar M. Joel Christopher and IIMB faculty win Best Paper Award at ICFMCF 2026</span></h3>
         <p class="ach-d">Award-winning research examines how political alignment influences corporate lending and credit allocation in India.</p>
-        <span class="ach-go">Read on iimb.ac.in<svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
+        <span class="ach-go"><span>Read on iimb.ac.in</span><svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
       <li class="ach"><a class="ach-a" href="https://www.iimb.ac.in/madhurya-pgppm-student-selected-unog">
         <span class="ach-img"><img src="assets/img/home/ach-madhurya.jpg" width="400" height="250" alt="Madhurya Tarafder, PGPPM student" loading="lazy"></span>
         <p class="ach-meta"><span class="ach-badge"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><span>7 July 2026</span></p>
         <h3 class="ach-t"><span>PGPPM student selected for 64th UN Graduate Study Programme in Geneva</span></h3>
         <p class="ach-d">Madhurya Tarafder joins 57 graduate students from around the world for the United Nations’ flagship programme on AI, emerging technologies and global policy.</p>
-        <span class="ach-go">Read on iimb.ac.in<svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
+        <span class="ach-go"><span>Read on iimb.ac.in</span><svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
       <li class="ach"><a class="ach-a" href="https://www.iimb.ac.in/node/9860">
         <span class="ach-img"><img src="assets/img/home/ach-indu.jpg" width="400" height="250" alt="Indu Poornima, doctoral scholar at IIM Bangalore" loading="lazy"></span>
         <p class="ach-meta"><span class="ach-badge"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><span>22 June 2026</span></p>
         <h3 class="ach-t"><span>IIMB doctoral scholar Indu Poornima awarded Fulbright-Nehru Doctoral Fellowship 2026-27</span></h3>
         <p class="ach-d">Fellowship to support continuation of dissertation research at Saxena Center for Contemporary South Asia, Brown University.</p>
-        <span class="ach-go">Read on iimb.ac.in<svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
+        <span class="ach-go"><span>Read on iimb.ac.in</span><svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
     </ul>
     <p class="src">Student Achievements as featured on the <a class="ulink" href="https://www.iimb.ac.in/">iimb.ac.in homepage</a> (checked 20 November 2026).</p>
   </div>
@@ -177,17 +257,6 @@
       <button type="button">Student Accommodation</button>
       <button type="button">Cafeteria</button>
       <button type="button">Music Room</button>
-    </div>
-  </div>
-</section>
-
-<section class="section cl" id="cl" aria-labelledby="close-h">
-  <div class="wrap">
-    <p class="dv" lang="sa">तेजस्वि नावधीतमस्तु</p>
-    <h2 id="close-h">Let our study be enlightening</h2>
-    <div class="ht-b">
-      <a class="b" href="programmes.html#track">Find your programme<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="b w" href="admissions.html">Admissions</a>
     </div>
   </div>
 </section>

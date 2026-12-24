@@ -22,6 +22,178 @@
     $("[data-accr]").innerHTML = `<a href="https://www.efmdglobal.org/" class="accr-i"><img src="assets/img/efmd-equis.png" width="1021" height="737" alt="EQUIS accredited (EFMD)" loading="lazy"><span>EQUIS accredited since 2010; re-accredited in December 2021</span></a>
       <a href="https://globalnetwork.io/" class="accr-i"><img src="assets/img/gnam.png" width="765" height="326" alt="Global Network for Advanced Management" loading="lazy"><span>Member of the Global Network for Advanced Management since 2012</span></a>`;
 
+    /* programmes: 5-card overview with direct Read more links + click to open category cards + browser Back support */
+    const pgOverview = $("#pg-overview");
+    const pgDetail = $("#pg-detail");
+    const pgList = $("#pgs");
+    const pgCards = $$("#pgs .pg");
+    const pgFilters = $$("[data-pg-filter]");
+    const pgOpeners = $$("[data-pg-open]");
+    const pgLive = $("#pgl");
+    const pgSection = $("#pr");
+    const scrollPgTop = () => {
+      if (!pgSection) return;
+      const hdr = $(".hdr-wh, .site-header");
+      const offset = (hdr ? hdr.getBoundingClientRect().height : 72) + 12;
+      const dest = Math.max(0, pgSection.getBoundingClientRect().top + scrollY - offset);
+      if (J.lenis) J.lenis.scrollTo(dest, { duration: J.rm ? 0 : 0.45, force: true });
+      else scrollTo({ top: dest, behavior: J.rm ? "auto" : "smooth" });
+    };
+    const showPgOverview = (push = false) => {
+      if (pgDetail) pgDetail.hidden = true;
+      if (pgOverview) pgOverview.hidden = false;
+      pgFilters.forEach((b) => b.setAttribute("aria-pressed", "false"));
+      pgCards.forEach((li) => li.classList.remove("is-open"));
+      if (pgLive) pgLive.textContent = "Showing all programme categories";
+      scrollPgTop();
+      if (push && history.state && history.state.pgCat) history.back();
+    };
+    const applyPgFilter = (cat, label, push = true) => {
+      if (pgOverview) pgOverview.hidden = true;
+      if (pgDetail) pgDetail.hidden = false;
+      pgFilters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pgFilter === cat)));
+      let count = 0;
+      pgCards.forEach((li) => {
+        li.classList.remove("is-open");
+        const show = li.dataset.cat === cat;
+        li.hidden = !show;
+        if (show) count++;
+      });
+      if (pgList) {
+        pgList.classList.add("few");
+        pgList.style.setProperty("--n", String(Math.min(Math.max(count, 1), 3)));
+      }
+      if (pgLive && label) pgLive.textContent = `Showing ${count} ${label} programmes`;
+      if (push) {
+        const nextHash = `#pr-${cat}`;
+        if (!history.state || history.state.pgCat !== cat) {
+          history.pushState({ pgCat: cat }, "", nextHash);
+        }
+        scrollPgTop();
+      }
+    };
+    pgOpeners.forEach((card) => {
+      const cat = card.dataset.pgOpen;
+      const title = $(".pg-ov-title", card);
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".pg-ov-read")) return;
+        applyPgFilter(cat, title ? title.textContent.trim() : cat, true);
+      });
+      card.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".pg-ov-read")) {
+          e.preventDefault();
+          applyPgFilter(cat, title ? title.textContent.trim() : cat, true);
+        }
+      });
+    });
+    /* custom "I am [ Select v ]" dropdown beside Explore our Programmes heading */
+    const prIam = $("[data-pr-iam]");
+    const prDdBtn = prIam && $(".pr-dd-btn", prIam);
+    const prDdVal = prIam && $("[data-pr-dd-val]", prIam);
+    const prDdMenu = prIam && $(".pr-dd-menu", prIam);
+    const prDdOpts = prDdMenu ? $$("[role='option']", prDdMenu) : [];
+    const closePrDd = () => {
+      if (!prDdBtn || !prDdMenu) return;
+      prDdBtn.setAttribute("aria-expanded", "false");
+      prDdMenu.hidden = true;
+    };
+    const setPrDdSelected = (aud) => {
+      prDdOpts.forEach((o) => {
+        const on = o.dataset.audOpt === aud;
+        o.setAttribute("aria-selected", String(on));
+        o.tabIndex = on ? 0 : -1;
+        if (on && prDdVal) prDdVal.textContent = aud === "all" ? "Select" : o.textContent.trim();
+      });
+    };
+    const applyPgAud = (aud, label, push = true) => {
+      if (aud === "all") {
+        setPrDdSelected("all");
+        showPgOverview(false);
+        if (push && (!history.state || history.state.pgAud)) {
+          history.pushState({ pgOverview: true }, "", "#pr");
+        }
+        return;
+      }
+      setPrDdSelected(aud);
+      if (pgOverview) pgOverview.hidden = true;
+      if (pgDetail) pgDetail.hidden = false;
+      pgFilters.forEach((b) => b.setAttribute("aria-pressed", "false"));
+      let count = 0;
+      pgCards.forEach((li) => {
+        li.classList.remove("is-open");
+        const auds = (li.dataset.aud || "").split(/\s+/);
+        const show = auds.includes(aud);
+        li.hidden = !show;
+        if (show) count++;
+      });
+      if (pgList) {
+        pgList.classList.add("few");
+        pgList.style.setProperty("--n", String(Math.min(Math.max(count, 1), 3)));
+      }
+      if (pgLive) pgLive.textContent = `Showing ${count} programmes for ${label || aud}`;
+      if (push) {
+        const nextHash = `#pr-for-${aud}`;
+        if (!history.state || history.state.pgAud !== aud) {
+          history.pushState({ pgAud: aud }, "", nextHash);
+        }
+        scrollPgTop();
+      }
+    };
+    if (prDdBtn && prDdMenu) {
+      prDdBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = prDdBtn.getAttribute("aria-expanded") !== "true";
+        prDdBtn.setAttribute("aria-expanded", String(open));
+        prDdMenu.hidden = !open;
+        if (open) {
+          const cur = prDdOpts.find((o) => o.getAttribute("aria-selected") === "true") || prDdOpts[0];
+          cur && cur.focus();
+        }
+      });
+      prDdOpts.forEach((opt) => {
+        opt.addEventListener("click", () => {
+          applyPgAud(opt.dataset.audOpt, opt.textContent.trim(), true);
+          closePrDd();
+          prDdBtn.focus();
+        });
+        opt.addEventListener("keydown", (e) => {
+          const idx = prDdOpts.indexOf(opt);
+          if (e.key === "ArrowDown") { e.preventDefault(); prDdOpts[(idx + 1) % prDdOpts.length].focus(); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); prDdOpts[(idx - 1 + prDdOpts.length) % prDdOpts.length].focus(); }
+          else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opt.click(); }
+          else if (e.key === "Escape") { closePrDd(); prDdBtn.focus(); }
+        });
+      });
+      document.addEventListener("click", (e) => { if (!prIam.contains(e.target)) closePrDd(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePrDd(); });
+    }
+    pgFilters.forEach((btn) => btn.addEventListener("click", () => {
+      if (btn.getAttribute("aria-pressed") === "true") {
+        setPrDdSelected("all");
+        showPgOverview(true);
+      } else {
+        setPrDdSelected("all");
+        applyPgFilter(btn.dataset.pgFilter, btn.textContent.trim(), false);
+      }
+    }));
+    addEventListener("popstate", (e) => {
+      if (e.state && e.state.pgCat) { setPrDdSelected("all"); applyPgFilter(e.state.pgCat, "", false); }
+      else if (e.state && e.state.pgAud) applyPgAud(e.state.pgAud, "", false);
+      else { setPrDdSelected("all"); showPgOverview(false); }
+    });
+    pgCards.forEach((li) => {
+      const a = $("a", li);
+      if (!a) return;
+      a.addEventListener("click", (e) => {
+        const hitKnow = !!e.target.closest(".pg-know");
+        if (matchMedia("(hover: none)").matches && !li.classList.contains("is-open") && !hitKnow) {
+          e.preventDefault();
+          pgCards.forEach((x) => x.classList.remove("is-open"));
+          li.classList.add("is-open");
+        }
+      });
+    });
+
     /* closing words: photo-clipped letters + 3D scroll reveal (Design 2) */
     const cls = $("#cl"), clh = cls && $("h2", cls);
     if (cls && clh) {
@@ -132,19 +304,17 @@
             <span class="ev-row-title">${esc(e.title)}</span>
             <span class="ev-row-host">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span>
           </span>
-          <span class="ev-row-go" aria-hidden="true">${icon("arrow")}</span>
+          <span class="ev-row-go" aria-hidden="true"><span class="ev-row-go-lbl">Read more</span>${icon("arrow")}</span>
         </a></li>`;
       }).join("") : `<li class="cal-item ev-ledger-row"><div class="ev-row-link"><span class="ev-row-main"><span class="ev-row-title">No upcoming events scheduled.</span></span></div></li>`;
     }
 
-    /* news: Editorial Broadsheet Grid (Top split feature + 3-col row + Latest News right rail) */
-    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 8);
+    /* news: Editorial Broadsheet Grid (Top split feature + 3-col row) */
+    const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 4);
     const newsEl = $("[data-newsroom]");
     if (pool.length && newsEl) {
       const lead = pool[0];
       const trio = pool.slice(1, 4);
-      const sideLead = pool[4];
-      const sideText = pool.slice(5, 8);
       newsEl.innerHTML = `
         <div class="nr-main-col">
           ${lead ? `
@@ -170,30 +340,7 @@
                   </a>
                 </article>`).join("")}
             </div>` : ""}
-        </div>
-        <aside class="nr-side-col" aria-label="More news">
-          <div class="nr-side-head" aria-hidden="true"></div>
-          ${sideLead ? `
-            <article class="nr-side-lead">
-              <a class="nr-side-link" href="${u.story(sideLead.id)}">
-                <span class="nr-side-media">${J.newsImg(sideLead)}</span>
-                <span class="nr-kicker">${esc(sideLead.category)}</span>
-                <span class="nr-side-title">${esc(sideLead.title)}</span>
-                <time class="nr-date">${J.date(sideLead.date)}</time>
-              </a>
-            </article>` : ""}
-          ${sideText.length ? `
-            <ul class="nr-side-list">
-              ${sideText.map((n) => `
-                <li class="nr-side-item">
-                  <a class="nr-side-link" href="${u.story(n.id)}">
-                    <span class="nr-kicker">${esc(n.category)}</span>
-                    <span class="nr-side-title">${esc(n.title)}</span>
-                    <time class="nr-date">${J.date(n.date)}</time>
-                  </a>
-                </li>`).join("")}
-            </ul>` : ""}
-        </aside>`;
+        </div>`;
     }
 
     const qsTitle = $(".cover-qs-t");
@@ -310,11 +457,9 @@
 
   J.page(render, intro);
 
-  /* Finder submit: send the audience to the programmes page. */
+  /* Finder submit: handled in-page by prFinder above (no redirect). */
   document.addEventListener("submit", (e) => {
     const f = e.target.closest("[data-cover-finder]"); if (!f) return;
     e.preventDefault();
-    const url = `programmes.html?for=${encodeURIComponent($("[data-aud]").value)}#track`;
-    const a = document.createElement("a"); a.href = url; document.body.appendChild(a); a.click(); a.remove();
   });
 })();
