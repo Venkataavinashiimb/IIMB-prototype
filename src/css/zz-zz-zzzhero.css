@@ -1743,7 +1743,6 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
 
 /* 5-Card Overview: Asymmetric Editorial Ledger (2 flagship + 3 balanced columns, print-inspired square craft) */
 [data-page="index"] .pr .pg-overview {
-  counter-reset: pg-idx;
   display: grid;
   grid-template-columns: 1fr;
   gap: clamp(2rem, 3.2vw, 3rem) clamp(1.4rem, 2.4vw, 2.25rem);
@@ -1776,13 +1775,12 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
 }
 
 [data-page="index"] .pr .pg-ov-card {
-  counter-increment: pg-idx;
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: clamp(1.35rem, 2vw, 1.85rem) clamp(1.25rem, 1.9vw, 1.75rem) 0;
+  padding: clamp(1.35rem, 2vw, 1.85rem) 0 0 clamp(1.25rem, 1.9vw, 1.75rem);
   border-top: 1px solid rgba(99, 17, 17, 0.24);
   cursor: pointer;
   transition: border-top-color 0.35s var(--out);
@@ -1820,19 +1818,7 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   flex-direction: column;
   align-items: flex-start;
   flex: 1;
-  padding-bottom: clamp(1.2rem, 1.8vw, 1.6rem);
-}
-
-/* Editorial index numeral (01 – 05) */
-[data-page="index"] .pr .pg-ov-body::before {
-  content: "0" counter(pg-idx);
-  display: block;
-  margin-bottom: 0.7rem;
-  font: 600 0.8rem/1 var(--sans);
-  letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
-  color: var(--red);
-  transition: color 0.35s var(--out);
+  padding: 0 clamp(1.25rem, 1.9vw, 1.75rem) clamp(1.2rem, 1.8vw, 1.6rem) 0;
 }
 
 [data-page="index"] .pr .pg-ov-title {
@@ -1889,12 +1875,7 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: background 0.3s var(--out), border-color 0.3s var(--out), color 0.3s var(--out), transform 0.35s var(--out);
-}
-
-[data-page="index"] .pr .pg-ov-card:hover .pg-ov-body::before,
-[data-page="index"] .pr .pg-ov-card:focus-within .pg-ov-body::before {
-  color: rgba(232, 227, 219, 0.85);
+  transition: background 0.3s var(--out), border-color 0.3s var(--out), color 0.3s var(--out), transform 0.32s var(--out), box-shadow 0.32s var(--out);
 }
 
 [data-page="index"] .pr .pg-ov-card:hover .pg-ov-title,
@@ -1915,13 +1896,25 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
 }
 
 [data-page="index"] .pr .pg-ov-card:hover .pg-ov-read .ico,
-[data-page="index"] .pr .pg-ov-card:focus-within .pg-ov-read .ico,
-[data-page="index"] .pr .pg-ov-read:hover .ico,
-[data-page="index"] .pr .pg-ov-read:focus-visible .ico {
+[data-page="index"] .pr .pg-ov-card:focus-within .pg-ov-read .ico {
   background: var(--white);
   border-color: var(--white);
   color: var(--bur);
   transform: translateX(4px);
+}
+
+[data-page="index"] .pr .pg-ov-read:hover .ico,
+[data-page="index"] .pr .pg-ov-read:focus-visible .ico {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--red);
+  transform: translateX(7px) scale(1.14);
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.24);
+}
+
+[data-page="index"] .pr .pg-ov-read .ico:hover {
+  transform: translateX(9px) scale(1.18);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.32);
 }
 
 [data-page="index"] .pr .pg-ov-media {
