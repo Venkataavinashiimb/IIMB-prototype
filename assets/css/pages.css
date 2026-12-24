@@ -12704,78 +12704,89 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   transform: none;
 }
 
-/* ---------- 11. Campus Facilities: Full-Bleed Cinema Parallax Filmstrip ---------- */
+/* ---------- 11. Campus Facilities: Editorial Gallery Filmstrip ---------- */
 [data-page="index"] .facilities {
   --bur: var(--burgundy, #631111);
   --disp: var(--f-display, "Playfair Display", Georgia, serif);
   --sans: var(--f-sans, Inter, system-ui, sans-serif);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  --cf-w: clamp(290px, 56vw, 760px);
-  --cf-gap: clamp(14px, 2vw, 28px);
+  --cf-w: clamp(300px, 58vw, 780px);
+  --cf-gap: clamp(18px, 2.6vw, 38px);
   position: relative;
   overflow: hidden;
-  padding-block: clamp(3.75rem, 6.5vw, 6rem) clamp(3rem, 5.5vw, 4.75rem);
-  background: var(--cream, #f2eee8);
+  padding-block: clamp(4.25rem, 7vw, 6.5rem) clamp(3.5rem, 6vw, 5.25rem);
+  background: linear-gradient(180deg, #f5f2ec 0%, var(--cream, #ede7dd) 100%);
   color: var(--ink, #1f1414);
   border-top: 1px solid rgba(99, 17, 17, 0.12);
 }
 
-/* Header */
+/* Editorial Header with Connecting Hairline Rule */
 [data-page="index"] .facilities .cf-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem 2rem;
-  margin-bottom: clamp(1.75rem, 3.2vw, 2.75rem);
+  padding-bottom: clamp(1.1rem, 2vw, 1.5rem);
+  margin-bottom: clamp(2rem, 3.6vw, 3.1rem);
+  border-bottom: 1px solid rgba(99, 17, 17, 0.16);
 }
 
-[data-page="index"] .facilities .cf-eyebrow {
-  margin: 0 0 0.5rem;
-  font: 600 0.74rem/1 var(--sans);
-  letter-spacing: 0.14em;
+[data-page="index"] main .facilities .cf-eyebrow {
+  margin: 0 0 0.55rem;
+  font: 500 0.7rem/1 var(--sans);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
+  text-align: left !important;
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
   color: var(--red);
 }
 
 [data-page="index"] .facilities .cf-head .h1 {
   margin: 0;
   color: var(--ink, #1f1414);
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 [data-page="index"] .facilities .cf-explore {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.74rem 1.35rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--bur);
-  background: transparent;
+  gap: 0.55rem;
+  padding: 0 0 0.35rem;
+  border: 0;
+  border-bottom: 1px solid var(--bur);
+  border-radius: 0;
+  background: none;
   color: var(--bur);
-  font: 600 0.88rem/1 var(--sans);
+  font: 600 0.74rem/1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-decoration: none;
-  transition: background 0.28s var(--out), color 0.28s var(--out), transform 0.28s var(--out);
+  transition: color 0.28s var(--out), border-color 0.28s var(--out);
 }
 
 [data-page="index"] .facilities .cf-explore .ico {
-  width: 15px;
-  height: 15px;
-  transition: transform 0.28s var(--out);
+  width: 14px;
+  height: 14px;
+  transition: transform 0.3s var(--out);
 }
 
 [data-page="index"] .facilities .cf-explore:hover,
 [data-page="index"] .facilities .cf-explore:focus-visible {
-  background: var(--bur);
-  color: var(--white);
+  background: none;
+  color: var(--red);
+  border-color: var(--red);
   outline: none;
 }
 
 [data-page="index"] .facilities .cf-explore:hover .ico {
-  transform: translate(2px, -2px);
+  transform: translate(3px, -3px);
 }
 
-/* Full-Bleed Parallax Filmstrip Track */
+/* Full-Bleed Architectural Filmstrip */
 [data-page="index"] .facilities .cf-viewport {
   position: relative;
   width: 100%;
@@ -12783,7 +12794,7 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   touch-action: pan-y;
   user-select: none;
   cursor: grab;
-  padding-block: 0.5rem 1.25rem;
+  padding-block: 0.5rem 1.75rem;
 }
 
 [data-page="index"] .facilities .cf-viewport.is-dragging {
@@ -12813,15 +12824,35 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 18px;
+  border-radius: 4px;
   overflow: hidden;
-  background: #dfd7cc;
-  box-shadow: 0 24px 54px -26px rgba(45, 10, 10, 0.34);
-  transition: box-shadow 0.5s var(--out);
+  background: #ded6ca;
+  box-shadow: 0 22px 48px -28px rgba(34, 14, 14, 0.32);
+  transition: box-shadow 0.55s var(--out);
 }
 
 [data-page="index"] .facilities .cf-slide.is-active .cf-frame {
-  box-shadow: 0 34px 70px -28px rgba(60, 10, 10, 0.48);
+  box-shadow: 0 38px 78px -32px rgba(34, 12, 12, 0.46), 0 0 0 1px rgba(99, 17, 17, 0.08);
+}
+
+/* Delicate inner architectural inset rule on active card */
+[data-page="index"] .facilities .cf-frame::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, 0);
+  pointer-events: none;
+  transition: border-color 0.55s var(--out), inset 0.55s var(--out);
+}
+
+[data-page="index"] .facilities .cf-slide.is-active .cf-frame::after {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+[data-page="index"] .facilities .cf-slide.is-active .cf-frame:hover::after {
+  inset: 12px;
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
 [data-page="index"] .facilities .cf-frame img {
@@ -12831,74 +12862,82 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   object-position: center;
   display: block;
   pointer-events: none;
+  filter: grayscale(0.28) saturate(0.88);
   transform: translate3d(calc(var(--px, 0) * 1%), 0, 0) scale(1.1);
   will-change: transform;
+  transition: filter 0.65s var(--out);
 }
 
-[data-page="index"] .facilities .cf-slide.is-active .cf-frame:hover {
-  box-shadow: 0 40px 80px -26px rgba(60, 10, 10, 0.56);
+[data-page="index"] .facilities .cf-slide.is-active .cf-frame img {
+  filter: grayscale(0) saturate(1);
 }
 
-/* Minimal frosted top-left tag on active slide only */
-[data-page="index"] .facilities .cf-chip {
+/* Lazy hover video preview layer (sits above still photo, below scrim & text) */
+[data-page="index"] .facilities .cf-vid {
   position: absolute;
-  top: 1.1rem;
-  left: 1.1rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--bur);
-  font: 600 0.72rem/1 var(--sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 0.4s var(--out), transform 0.45s var(--out);
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s var(--out);
 }
 
-[data-page="index"] .facilities .cf-slide.is-active .cf-chip {
+[data-page="index"] .facilities .cf-frame.is-playing .cf-vid {
+  opacity: 1;
+}
+
+/* Clear natural photos: whisper-soft neutral bottom-only fade (zero red tint) */
+[data-page="index"] .facilities .cf-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(16, 12, 12, 0.64) 0%,
+    rgba(16, 12, 12, 0.28) 24%,
+    rgba(16, 12, 12, 0) 48%
+  );
+  opacity: 0;
+  transition: opacity 0.5s var(--out);
+}
+
+[data-page="index"] .facilities .cf-slide.is-active .cf-scrim {
+  opacity: 1;
+}
+
+[data-page="index"] .facilities .cf-card-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: clamp(1.35rem, 2.8vw, 2.35rem);
+  color: var(--white);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.45s var(--out), transform 0.55s var(--out);
+}
+
+[data-page="index"] .facilities .cf-slide.is-active .cf-card-body {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: auto;
 }
 
-/* Editorial Caption Row aligned cleanly below active frame */
-[data-page="index"] .facilities .cf-info {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem 2.5rem;
-  align-items: start;
-  padding: clamp(1.35rem, 2.5vw, 2rem) 0 0;
-}
-
-@media (min-width: 860px) {
-  [data-page="index"] .facilities .cf-info {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-}
-
-[data-page="index"] .facilities .cf-info-left {
-  display: flex;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-[data-page="index"] .facilities .cf-panels {
+[data-page="index"] .facilities .cf-card-text {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-[data-page="index"] .facilities .cf-panel[hidden] {
-  display: none;
-}
-
-[data-page="index"] .facilities .cf-title-mask {
-  overflow: hidden;
-  padding-bottom: 0.06em;
 }
 
 [data-page="index"] .facilities .cf-slide.is-active {
@@ -12911,84 +12950,87 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
 
 [data-page="index"] .facilities .cf-title {
   margin: 0;
-  font: 700 clamp(1.55rem, 1.2rem + 1.1vw, 2.35rem)/1.12 var(--disp);
-  letter-spacing: -0.015em;
-  color: var(--bur);
+  font: 500 clamp(1.5rem, 1.12rem + 1.3vw, 2.4rem)/1.08 var(--disp);
+  letter-spacing: -0.02em;
+  color: var(--white);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.42);
+}
+
+[data-page="index"] .facilities .cf-title::after {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 1px;
+  margin-top: 0.58rem;
+  background: rgba(255, 255, 255, 0.58);
+  transition: width 0.45s var(--out);
+}
+
+[data-page="index"] .facilities .cf-slide.is-active .cf-frame:hover .cf-title::after {
+  width: 62px;
 }
 
 [data-page="index"] .facilities .cf-title a {
   color: inherit;
   text-decoration: none;
-  transition: color 0.25s var(--out);
+  transition: opacity 0.25s var(--out);
 }
 
 [data-page="index"] .facilities .cf-title a:hover,
 [data-page="index"] .facilities .cf-title a:focus-visible {
-  color: var(--red);
-  text-decoration: underline;
-  text-underline-offset: 0.14em;
-  text-decoration-thickness: 2px;
+  opacity: 0.88;
   outline: none;
 }
 
-[data-page="index"] .facilities .cf-panel.is-active .cf-title {
-  animation: cfRise 0.5s var(--out) both;
+[data-page="index"] main .facilities .cf-desc,
+[data-page="index"] main .facilities .cf-desc.ta-start {
+  margin: 0.52rem 0 0;
+  max-width: 54ch;
+  font: 400 clamp(0.84rem, 0.8rem + 0.16vw, 0.94rem)/1.54 var(--sans);
+  letter-spacing: 0.005em;
+  text-align: left !important;
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
+  text-wrap: pretty;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.48);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-[data-page="index"] .facilities .cf-desc {
-  margin: 0.45rem 0 0;
-  max-width: 58ch;
-  font: 400 clamp(0.94rem, 0.9rem + 0.14vw, 1.02rem)/1.58 var(--sans);
-  color: var(--ink-2, #3c2f2f);
-}
-
-[data-page="index"] .facilities .cf-panel.is-active .cf-desc {
-  animation: cfRise 0.48s var(--out) 0.06s both;
-}
-
-@keyframes cfRise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-[data-page="index"] .facilities .cf-info-right {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 0.9rem 1.25rem;
-  flex: none;
-}
-
+/* Crisp editorial Read more button — sweeps to IIMB red on hover */
 [data-page="index"] .facilities .cf-cta {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.8rem 1.5rem;
-  border-radius: 999px;
-  background: linear-gradient(var(--bur), var(--bur)) 0 100% / 100% 0 no-repeat var(--red);
-  color: var(--white);
-  font: 600 0.9rem/1 var(--sans);
+  padding: 0.72rem 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  border-radius: 3px;
+  background: linear-gradient(var(--red), var(--red)) 0 100% / 100% 0 no-repeat rgba(255, 255, 255, 0.96);
+  color: var(--bur);
+  font: 600 0.84rem/1 var(--sans);
+  letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-size 0.35s var(--out), box-shadow 0.3s var(--out);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+  transition: background-size 0.34s var(--out), color 0.25s var(--out), border-color 0.28s var(--out), box-shadow 0.3s var(--out);
 }
 
 [data-page="index"] .facilities .cf-cta .ico {
   width: 15px;
   height: 15px;
-  transition: transform 0.3s var(--out);
+  transition: transform 0.28s var(--out);
 }
 
 [data-page="index"] .facilities .cf-cta:hover,
 [data-page="index"] .facilities .cf-cta:focus-visible {
   background-size: 100% 100%;
-  box-shadow: 0 12px 24px -12px rgba(99, 17, 17, 0.5);
+  border-color: var(--red);
+  color: var(--white);
+  box-shadow: 0 14px 28px -12px rgba(169, 45, 45, 0.55);
   outline: none;
 }
 
@@ -12996,29 +13038,71 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
   transform: translateX(4px);
 }
 
-[data-page="index"] .facilities .cf-nav {
+/* Restrained architectural hairline controls beneath cards */
+[data-page="index"] .facilities .cf-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding-top: clamp(0.6rem, 1.4vw, 1rem);
+}
+
+[data-page="index"] .facilities .cf-dots {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  flex: none;
+  gap: 0.55rem;
+}
+
+[data-page="index"] .facilities .cf-dot {
+  width: 24px;
+  height: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgba(99, 17, 17, 0.22);
+  cursor: pointer;
+  position: relative;
+  transition: width 0.4s var(--out), background 0.3s var(--out);
+}
+
+/* Expanded invisible tap area for effortless clicking */
+[data-page="index"] .facilities .cf-dot::before {
+  content: "";
+  position: absolute;
+  inset: -12px -4px;
+}
+
+[data-page="index"] .facilities .cf-dot:hover {
+  background: rgba(99, 17, 17, 0.52);
+}
+
+[data-page="index"] .facilities .cf-dot.is-active,
+[data-page="index"] .facilities .cf-dot[aria-current="true"] {
+  width: 48px;
+  background: var(--bur);
+}
+
+[data-page="index"] .facilities .cf-dot:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 6px;
 }
 
 [data-page="index"] .facilities .cf-btn {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(99, 17, 17, 0.25);
-  background: var(--white);
+  border: 1px solid rgba(99, 17, 17, 0.28);
+  background: transparent;
   color: var(--bur);
   cursor: pointer;
-  transition: background 0.25s var(--out), color 0.25s var(--out), border-color 0.25s var(--out);
+  transition: background 0.28s var(--out), color 0.28s var(--out), border-color 0.28s var(--out);
 }
 
 [data-page="index"] .facilities .cf-btn .ico {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 
 [data-page="index"] .facilities .cf-viewport:focus-visible {
@@ -13037,17 +13121,52 @@ body:not([data-page="index"]) .site-header.hdr-wh .nav>ul>li>a::after,
 @media (max-width: 639px) {
   [data-page="index"] .facilities {
     --cf-w: 84vw;
-    --cf-gap: 12px;
+    --cf-gap: 14px;
+  }
+
+  [data-page="index"] .facilities .cf-track {
+    height: calc(var(--cf-w) * 3.8 / 4);
   }
 
   [data-page="index"] .facilities .cf-frame {
-    border-radius: 14px;
+    aspect-ratio: 4 / 3.8;
+    border-radius: 4px;
+  }
+
+  [data-page="index"] .facilities .cf-frame::after {
+    inset: 7px;
+  }
+
+  [data-page="index"] .facilities .cf-card-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.15rem 1.2rem 1.25rem;
+  }
+
+  [data-page="index"] .facilities .cf-cta {
+    padding: 0.62rem 1.15rem;
+    font-size: 0.8rem;
+  }
+
+  [data-page="index"] .facilities .cf-dot {
+    width: 16px;
+  }
+
+  [data-page="index"] .facilities .cf-dot.is-active,
+  [data-page="index"] .facilities .cf-dot[aria-current="true"] {
+    width: 34px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-page="index"] .facilities .cf-panel.is-active .cf-title,
-  [data-page="index"] .facilities .cf-panel.is-active .cf-desc,
+  [data-page="index"] .facilities .cf-card-body,
+  [data-page="index"] .facilities .cf-scrim,
+  [data-page="index"] .facilities .cf-frame img,
+  [data-page="index"] .facilities .cf-frame::after,
+  [data-page="index"] .facilities .cf-title::after,
+  [data-page="index"] .facilities .cf-dot,
+  [data-page="index"] .facilities .cf-vid,
   [data-page="index"] .facilities .cf-slide {
     animation: none !important;
     transition: none !important;

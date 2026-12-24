@@ -404,8 +404,7 @@
     const viewport = $("[data-cf-viewport]", stage);
     const track = $("[data-cf-track]", stage);
     const slides = $$("[data-cf-slide]", stage);
-    const panels = $$(".cf-panel", stage);
-    const ctaEl = $("[data-cf-cta]", stage);
+    const dots = $$("[data-cf-dot]", stage);
     const prevBtn = $("[data-cf-prev]", stage);
     const nextBtn = $("[data-cf-next]", stage);
     const n = slides.length;
@@ -419,6 +418,7 @@
     let hovered = false;
     let focused = false;
     let dragging = false;
+    let inView = false;
     let raf = 0;
     let autoTimer = 0;
 
@@ -472,15 +472,89 @@
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
+    const canPlayVideo = (s) => !J.rm && inView && !document.hidden && !dragging && s.classList.contains("is-active");
+
+    const stopSlideVideo = (s) => {
+      const frame = $(".cf-frame", s);
+      const v = frame && $(".cf-vid", frame);
+      if (frame) frame.classList.remove("is-playing");
+      if (v) v.pause();
+    };
+
+    const startSlideVideo = (s) => {
+      if (!s || !canPlayVideo(s)) return;
+      const src = s.dataset.video;
+      const frame = $(".cf-frame", s);
+      if (!src || !frame) return;
+      let v = $(".cf-vid", frame);
+      if (!v) {
+        v = document.createElement("video");
+        v.className = "cf-vid";
+        v.muted = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.preload = "auto";
+        v.setAttribute("aria-hidden", "true");
+        v.setAttribute("muted", "");
+        v.setAttribute("playsinline", "");
+        v.setAttribute("autoplay", "");
+        const startAt = parseFloat(s.dataset.videoStart) || 0;
+        if (startAt > 0) {
+          v.addEventListener("loadedmetadata", () => {
+            if (v.duration > startAt) {
+              v.addEventListener("seeked", () => {
+                v.dataset.ready = "1";
+                if (canPlayVideo(s)) v.play().catch(() => { });
+              }, { once: true });
+              try { v.currentTime = startAt; } catch (_) { v.dataset.ready = "1"; }
+            } else {
+              v.dataset.ready = "1";
+              if (canPlayVideo(s)) v.play().catch(() => { });
+            }
+          }, { once: true });
+        } else {
+          v.dataset.ready = "1";
+        }
+        v.addEventListener("playing", () => {
+          if (v.dataset.ready === "1" && canPlayVideo(s)) {
+            frame.classList.add("is-playing");
+          } else {
+            v.pause();
+            frame.classList.remove("is-playing");
+          }
+        });
+        v.src = src;
+        const scrim = $(".cf-scrim", frame);
+        if (scrim) frame.insertBefore(v, scrim);
+        else frame.appendChild(v);
+      }
+      if (v.dataset.ready === "1") {
+        const p = v.play();
+        if (p && p.catch) p.catch(() => { });
+      }
+    };
+
+    const syncVideos = () => {
+      slides.forEach((s, i) => {
+        if (i === cur && canPlayVideo(s)) startSlideVideo(s);
+        else stopSlideVideo(s);
+      });
+    };
+
     const updateUI = (idx) => {
       cur = mod(idx, n);
-      slides.forEach((s, i) => s.classList.toggle("is-active", i === cur));
-      panels.forEach((p, i) => {
+      slides.forEach((s, i) => {
         const on = i === cur;
-        p.hidden = !on;
-        p.classList.toggle("is-active", on);
+        s.classList.toggle("is-active", on);
+        $$("a", s).forEach((a) => { a.tabIndex = on ? 0 : -1; });
       });
-      if (ctaEl && slides[cur]) ctaEl.href = slides[cur].dataset.href || "campus.html";
+      syncVideos();
+      dots.forEach((d, i) => {
+        const on = i === cur;
+        d.classList.toggle("is-active", on);
+        if (on) d.setAttribute("aria-current", "true");
+        else d.removeAttribute("aria-current");
+      });
     };
 
     const scheduleAuto = () => {
@@ -518,6 +592,8 @@
       else if (e.key === "End") { e.preventDefault(); go(n - 1); }
     });
 
+    dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
+
     if (prevBtn) prevBtn.addEventListener("click", () => goBy(-1));
     if (nextBtn) nextBtn.addEventListener("click", () => goBy(1));
 
@@ -525,11 +601,12 @@
     let sx = 0, startPos = 0, lastX = 0, lastT = 0, vel = 0, moved = 0;
 
     viewport.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.target.closest("a, button")) return;
       dragging = true;
       sx = e.clientX; lastX = e.clientX; lastT = performance.now();
       startPos = pos; vel = 0; moved = 0;
       clearTimeout(autoTimer);
+      stopSlideVideo(slides[cur]);
       viewport.classList.add("is-dragging");
       viewport.setPointerCapture(e.pointerId);
       kick();
@@ -574,6 +651,17 @@
         goBy(e.deltaX > 0 ? 1 : -1);
       }
     }, { passive: false });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        inView = entries.some((en) => en.isIntersecting);
+        syncVideos();
+      }, { threshold: 0.15 }).observe(stage);
+    } else {
+      inView = true;
+    }
+
+    document.addEventListener("visibilitychange", syncVideos);
 
     addEventListener("resize", measure);
     measure();
