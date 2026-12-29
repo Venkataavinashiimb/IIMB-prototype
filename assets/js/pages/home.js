@@ -262,6 +262,9 @@
     const priOpen = (i) => $$(".pri-p").forEach((li, j) => li.classList.toggle("on", j === i));
     $$("[data-pri-i]").forEach((a) => { const i = +a.dataset.priI; a.addEventListener("mouseenter", () => priOpen(i)); a.addEventListener("focus", () => priOpen(i)); a.addEventListener("click", (e) => { if (matchMedia("(hover: none)").matches && !a.closest(".pri-p").classList.contains("on")) { e.preventDefault(); priOpen(i); } }); });
 
+    /* student achievements: interactive spotlight + honours ledger */
+    achSetup();
+
     /* campus facilities: full-bleed cinema parallax filmstrip */
     cfSetup();
 
@@ -395,6 +398,48 @@
     /* events: rows and day numerals roll up together */
     g.fromTo(".cal-item", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: J.ease, stagger: 0.06, scrollTrigger: { trigger: ".cal-list", start: "top 95%", once: true } });
     g.utils.toArray(".ci-day").forEach((n) => J.countUp(n, { trigger: n, start: "top 97%", once: true }));
+  }
+
+  /* Student achievements: interactive spotlight + honours ledger */
+  function achSetup() {
+    const stage = $("[data-ach-stage]");
+    if (!stage) return;
+    const rows = $$("[data-ach-row]", stage);
+    const imgs = $$("[data-ach-img]", stage);
+    const spotLink = $("[data-ach-spot-link]", stage);
+    const spotBody = $("[data-ach-spot-body]", stage);
+    const spotDate = $("[data-ach-spot-date]", stage);
+    const spotDesc = $("[data-ach-spot-desc]", stage);
+    if (!rows.length) return;
+
+    let active = 0;
+
+    const select = (idx) => {
+      if (idx === active || !rows[idx]) return;
+      active = idx;
+      const row = rows[idx];
+      const link = $(".ach-row-a", row);
+
+      rows.forEach((r, i) => r.classList.toggle("is-active", i === idx));
+      imgs.forEach((im, i) => im.classList.toggle("is-active", i === idx));
+
+      if (spotLink && link) spotLink.href = link.href;
+      if (spotDate) spotDate.textContent = row.dataset.date || "";
+      if (spotDesc) spotDesc.textContent = row.dataset.desc || "";
+      if (spotBody && !J.rm) {
+        spotBody.classList.remove("is-swapping");
+        void spotBody.offsetWidth;
+        spotBody.classList.add("is-swapping");
+      }
+    };
+
+    rows.forEach((row, i) => {
+      const link = $(".ach-row-a", row);
+      row.addEventListener("mouseenter", () => {
+        if (!matchMedia("(hover: none)").matches) select(i);
+      });
+      if (link) link.addEventListener("focus", () => select(i));
+    });
   }
 
   /* Campus facilities: infinite circular parallax filmstrip with drag momentum & auto-rotation */

@@ -10,7 +10,7 @@
 <link rel="preload" href="assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/journal.css?v=149237cc">
-<link rel="stylesheet" href="assets/css/pages.css?v=44df31b4">
+<link rel="stylesheet" href="assets/css/pages.css?v=9daa45c6">
 <script>(function(d){var h=d.documentElement;h.classList.add('js');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm){h.classList.add('mp');setTimeout(function(){h.classList.remove('mp');h.classList.remove('leaf-in')},3500)}try{var fz=localStorage.getItem('j-fs');if(fz)h.style.fontSize=fz+'%';if(!rm&&sessionStorage.getItem('j-leaf'))h.classList.add('leaf-in');if(localStorage.getItem('j-lang')==='hi'){h.lang='hi';h.classList.add('lang-hi')}}catch(e){}})(document)</script>
 </head>
 <body data-page="index">
@@ -315,30 +315,65 @@
 
 <section class="section achievements" id="achievements" aria-labelledby="ach-h">
   <div class="wrap">
-    <div class="cal-head">
+    <div class="cal-head ach-head">
       <h2 class="h1" id="ach-h" data-split>Student Achievements</h2>
       <a class="arrow-link" href="https://www.iimb.ac.in/student-achievement"><span>View all achievements</span><svg class="ico"><use href="#i-arrow-up"/></svg></a>
     </div>
-    <ul class="ach-grid" data-stagger>
-      <li class="ach"><a class="ach-a" href="https://www.iimb.ac.in/phd-joel-win-best-paper-award-icfmcf-2026">
-        <span class="ach-img"><img src="assets/img/home/ach-joel.jpg" width="400" height="250" alt="M. Joel Christopher, PhD scholar at IIM Bangalore" loading="lazy"></span>
-        <p class="ach-meta"><span class="ach-badge"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><span>9 July 2026</span></p>
-        <h3 class="ach-t"><span>PhD scholar M. Joel Christopher and IIMB faculty win Best Paper Award at ICFMCF 2026</span></h3>
-        <p class="ach-d">Award-winning research examines how political alignment influences corporate lending and credit allocation in India.</p>
-        <span class="ach-go"><span>Read on iimb.ac.in</span><svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
-      <li class="ach"><a class="ach-a" href="https://www.iimb.ac.in/madhurya-pgppm-student-selected-unog">
-        <span class="ach-img"><img src="assets/img/home/ach-madhurya.jpg" width="400" height="250" alt="Madhurya Tarafder, PGPPM student" loading="lazy"></span>
-        <p class="ach-meta"><span class="ach-badge"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><span>7 July 2026</span></p>
-        <h3 class="ach-t"><span>PGPPM student selected for 64th UN Graduate Study Programme in Geneva</span></h3>
-        <p class="ach-d">Madhurya Tarafder joins 57 graduate students from around the world for the United Nations’ flagship programme on AI, emerging technologies and global policy.</p>
-        <span class="ach-go"><span>Read on iimb.ac.in</span><svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
-      <li class="ach"><a class="ach-a" href="https://www.iimb.ac.in/node/9860">
-        <span class="ach-img"><img src="assets/img/home/ach-indu.jpg" width="400" height="250" alt="Indu Poornima, doctoral scholar at IIM Bangalore" loading="lazy"></span>
-        <p class="ach-meta"><span class="ach-badge"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><span>22 June 2026</span></p>
-        <h3 class="ach-t"><span>IIMB doctoral scholar Indu Poornima awarded Fulbright-Nehru Doctoral Fellowship 2026-27</span></h3>
-        <p class="ach-d">Fellowship to support continuation of dissertation research at Saxena Center for Contemporary South Asia, Brown University.</p>
-        <span class="ach-go"><span>Read on iimb.ac.in</span><svg class="ico"><use href="#i-arrow-up"/></svg></span></a></li>
-    </ul>
+    <div class="ach-stage" data-ach-stage>
+      <div class="ach-spot" aria-hidden="true">
+        <a class="ach-spot-link" href="https://www.iimb.ac.in/phd-joel-win-best-paper-award-icfmcf-2026" tabindex="-1" data-ach-spot-link>
+          <div class="ach-spot-frame">
+            <img class="ach-spot-img is-active" src="assets/img/home/ach-joel.jpg" width="400" height="250" alt="" data-ach-img="0" loading="lazy">
+            <img class="ach-spot-img" src="assets/img/home/ach-madhurya.jpg" width="400" height="250" alt="" data-ach-img="1" loading="lazy">
+            <img class="ach-spot-img" src="assets/img/home/ach-indu.jpg" width="400" height="250" alt="" data-ach-img="2" loading="lazy">
+          </div>
+          <div class="ach-spot-body" data-ach-spot-body>
+            <p class="ach-spot-meta"><span class="ach-badge"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><span class="ach-spot-date" data-ach-spot-date>9 July 2026</span></p>
+            <p class="ach-spot-desc" data-ach-spot-desc>Award-winning research examines how political alignment influences corporate lending and credit allocation in India.</p>
+            <span class="ach-spot-cta"><span>Read on iimb.ac.in</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-up"/></svg></span>
+          </div>
+        </a>
+      </div>
+
+      <ul class="ach-list" data-stagger>
+        <li class="ach-row is-active" data-ach-row="0" data-date="9 July 2026" data-desc="Award-winning research examines how political alignment influences corporate lending and credit allocation in India.">
+          <a class="ach-row-a" href="https://www.iimb.ac.in/phd-joel-win-best-paper-award-icfmcf-2026">
+            <span class="ach-row-img"><img src="assets/img/home/ach-joel.jpg" width="400" height="250" alt="M. Joel Christopher, PhD scholar at IIM Bangalore" loading="lazy"></span>
+            <div class="ach-row-body">
+              <p class="ach-row-meta"><span class="ach-row-tag"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><time>9 July 2026</time></p>
+              <h3 class="ach-row-t">PhD scholar M. Joel Christopher and IIMB faculty win Best Paper Award at ICFMCF 2026</h3>
+              <p class="ach-row-d">Award-winning research examines how political alignment influences corporate lending and credit allocation in India.</p>
+              <span class="ach-row-mob-go"><span>Read on iimb.ac.in</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-up"/></svg></span>
+            </div>
+            <span class="ach-row-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow-up"/></svg></span>
+          </a>
+        </li>
+        <li class="ach-row" data-ach-row="1" data-date="7 July 2026" data-desc="Madhurya Tarafder joins 57 graduate students from around the world for the United Nations’ flagship programme on AI, emerging technologies and global policy.">
+          <a class="ach-row-a" href="https://www.iimb.ac.in/madhurya-pgppm-student-selected-unog">
+            <span class="ach-row-img"><img src="assets/img/home/ach-madhurya.jpg" width="400" height="250" alt="Madhurya Tarafder, PGPPM student" loading="lazy"></span>
+            <div class="ach-row-body">
+              <p class="ach-row-meta"><span class="ach-row-tag"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><time>7 July 2026</time></p>
+              <h3 class="ach-row-t">PGPPM student selected for 64th UN Graduate Study Programme in Geneva</h3>
+              <p class="ach-row-d">Madhurya Tarafder joins 57 graduate students from around the world for the United Nations’ flagship programme on AI, emerging technologies and global policy.</p>
+              <span class="ach-row-mob-go"><span>Read on iimb.ac.in</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-up"/></svg></span>
+            </div>
+            <span class="ach-row-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow-up"/></svg></span>
+          </a>
+        </li>
+        <li class="ach-row" data-ach-row="2" data-date="22 June 2026" data-desc="Fellowship to support continuation of dissertation research at Saxena Center for Contemporary South Asia, Brown University.">
+          <a class="ach-row-a" href="https://www.iimb.ac.in/node/9860">
+            <span class="ach-row-img"><img src="assets/img/home/ach-indu.jpg" width="400" height="250" alt="Indu Poornima, doctoral scholar at IIM Bangalore" loading="lazy"></span>
+            <div class="ach-row-body">
+              <p class="ach-row-meta"><span class="ach-row-tag"><svg class="ach-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Achievement</span></span><time>22 June 2026</time></p>
+              <h3 class="ach-row-t">IIMB doctoral scholar Indu Poornima awarded Fulbright-Nehru Doctoral Fellowship 2026-27</h3>
+              <p class="ach-row-d">Fellowship to support continuation of dissertation research at Saxena Center for Contemporary South Asia, Brown University.</p>
+              <span class="ach-row-mob-go"><span>Read on iimb.ac.in</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-up"/></svg></span>
+            </div>
+            <span class="ach-row-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow-up"/></svg></span>
+          </a>
+        </li>
+      </ul>
+    </div>
     <p class="src">Student Achievements as featured on the <a class="ulink" href="https://www.iimb.ac.in/">iimb.ac.in homepage</a> (checked 20 November 2026).</p>
   </div>
 </section>
@@ -548,6 +583,6 @@
 <script src="assets/vendor/ScrollTrigger.min.js?v=7c53b58b" defer></script>
 <script src="assets/vendor/lenis.min.js?v=752f4a28" defer></script>
 <script src="assets/js/core.js?v=c08fdfce" defer></script>
-<script src="assets/js/pages/home.js?v=a326432e" defer></script>
+<script src="assets/js/pages/home.js?v=f3fd355e" defer></script>
 </body>
 </html>
