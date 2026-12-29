@@ -178,6 +178,15 @@
         applyPgFilter(btn.dataset.pgFilter, btn.textContent.trim(), false);
       }
     }));
+    const pgViewAll = $("[data-pg-viewall]");
+    if (pgViewAll) {
+      pgViewAll.addEventListener("click", () => {
+        setPrDdSelected("all");
+        const hadState = history.state && (history.state.pgCat || history.state.pgAud);
+        showPgOverview(false);
+        if (hadState) history.pushState({ pgOverview: true }, "", "#pr");
+      });
+    }
     addEventListener("popstate", (e) => {
       if (e.state && e.state.pgCat) { setPrDdSelected("all"); applyPgFilter(e.state.pgCat, "", false); }
       else if (e.state && e.state.pgAud) applyPgAud(e.state.pgAud, "", false);
