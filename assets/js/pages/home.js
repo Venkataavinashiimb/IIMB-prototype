@@ -256,7 +256,7 @@
           </div>
         </div>
         <h3 class="in2-t"><a href="${x.u}"><span>${esc(x.t)}</span></a></h3>
-        <a class="in2-go" href="${x.u}" aria-label="Read on iimb.ac.in: ${esc(x.t)}"><span>Read on iimb.ac.in</span>${icon("arrow-up")}</a>
+        <a class="in2-go" href="${x.u}" aria-label="Read on iimb.ac.in: ${esc(x.t)}"><span>Read more</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       </article>`;
     }).join("");
 
@@ -277,7 +277,7 @@
     /* campus facilities: full-bleed cinema parallax filmstrip */
     cfSetup();
 
-    /* events: 2-column grid (3 left + 3 right visible; scrolls up to 5 left + 5 right = max 10) */
+    /* events: smooth horizontal review-style infinite marquee (pauses on hover/focus) */
     const pad2 = (n) => String(n).padStart(2, "0");
     const now = new Date();
     const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
@@ -289,60 +289,223 @@
     const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
     if (calEl) {
-      calEl.setAttribute("data-lenis-prevent", "");
-      calEl.addEventListener("wheel", (e) => {
-        const atTop = calEl.scrollTop <= 1;
-        const atBottom = calEl.scrollTop + calEl.clientHeight >= calEl.scrollHeight - 1;
-        const dy = e.deltaY;
-        if ((dy > 0 && atBottom) || (dy < 0 && atTop)) {
-          // Hand scroll seamlessly back to the main page once Events list reaches either end
-          if (J.lenis) {
-            e.preventDefault();
-            J.lenis.scrollTo(window.scrollY + dy, { immediate: true, force: true });
-          }
-          return;
-        }
-        e.stopPropagation();
-      }, { passive: false });
-      calEl.innerHTML = ups.length ? ups.map((e, i) => {
-        const [yy, m, dd] = e.start.split("-");
-        const dow = DAYS_SHORT[new Date(Date.UTC(+yy, +m - 1, +dd)).getUTCDay()];
-        return `<li class="cal-item ev-ledger-row kind-${J.slug(e.kind)}" data-ev-i="${i}"><a class="ev-row-link" href="${u.story(e.id)}">
-          <span class="ev-row-date">
-            <span class="ev-row-day">${+dd}</span>
-            <span class="ev-row-mon">${J.monthName(+m - 1, true)}</span>
-            <span class="ev-row-dow">${dow}</span>
-          </span>
-          <span class="ev-row-main">
-            <span class="ev-row-tag">${esc(e.kind)}</span>
-            <span class="ev-row-title">${esc(e.title)}</span>
-            <span class="ev-row-host">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span>
-          </span>
-          <span class="ev-row-go" aria-hidden="true"><span class="ev-row-go-lbl">Read more</span>${icon("arrow")}</span>
-        </a></li>`;
-      }).join("") : `<li class="cal-item ev-ledger-row"><div class="ev-row-link"><span class="ev-row-main"><span class="ev-row-title">No upcoming events scheduled.</span></span></div></li>`;
+      if (ups.length) {
+        const makeCards = (dup) => ups.map((e, i) => {
+          const [yy, m, dd] = e.start.split("-");
+          const dow = DAYS_SHORT[new Date(Date.UTC(+yy, +m - 1, +dd)).getUTCDay()];
+          return `<article class="cal-item ev-card kind-${J.slug(e.kind)}" data-ev-i="${i}"><a class="ev-card-link" href="${u.story(e.id)}"${dup ? ' tabindex="-1"' : ""}>
+            <span class="ev-row-date">
+              <span class="ev-row-day">${+dd}</span>
+              <span class="ev-row-mon">${J.monthName(+m - 1, true)}</span>
+              <span class="ev-row-dow">${dow}</span>
+            </span>
+            <span class="ev-row-main">
+              <span class="ev-row-tag">${esc(e.kind)}</span>
+              <span class="ev-row-title">${esc(e.title)}</span>
+              <span class="ev-row-host">${esc(e.host)}${e.end ? " · until " + J.date(e.end, "dm") : ""}</span>
+            </span>
+            <span class="ev-row-go" aria-hidden="true"><span>Read more</span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </a></article>`;
+        }).join("");
+        calEl.innerHTML = `<div class="ev-group">${makeCards(false)}</div><div class="ev-group" aria-hidden="true">${makeCards(true)}</div>`;
+        evAutoScroll($("[data-ev-viewport]"), calEl);
+      } else {
+        calEl.innerHTML = `<div class="ev-group"><article class="cal-item ev-card"><div class="ev-card-link"><h3 class="ev-row-title">No upcoming events scheduled.</h3></div></article></div>`;
+      }
     }
 
-    /* news: Editorial Broadsheet Grid (Top split feature + 3-col row) */
+    function evAutoScroll(viewport, track) {
+      if (!viewport || !track) return;
+      const firstGroup = $(".ev-group", track);
+      const thumb = $("[data-ev-thumb]", viewport);
+      const bar = $(".ev-scrollbar", viewport);
+      if (!firstGroup) return;
+
+      if (J.rm) {
+        viewport.style.overflowY = "auto";
+        if (bar) bar.style.display = "none";
+        return;
+      }
+
+      let hovered = false;
+      let focused = false;
+      let touching = false;
+      let interacting = false;
+      let manualMode = false;
+      let inView = false;
+      let resumeTimer = 0;
+      let y = 0;
+      let targetY = 0;
+      let lastT = performance.now();
+      let raf = 0;
+
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const wrap = (v, m) => ((v % m) + m) % m;
+      const getMaxS = (halfH) => Math.max(0, halfH - viewport.clientHeight);
+
+      const enterManual = (halfH) => {
+        if (manualMode) return;
+        manualMode = true;
+        const maxS = getMaxS(halfH);
+        const cur = wrap(y, halfH);
+        y = Math.min(cur, maxS);
+        targetY = y;
+      };
+
+      const pauseBriefly = () => {
+        interacting = true;
+        clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(() => {
+          interacting = false;
+          if (!hovered && !focused && !touching) manualMode = false;
+          lastT = performance.now();
+          kick();
+        }, 1800);
+      };
+
+      const render = (halfH) => {
+        const maxS = getMaxS(halfH);
+        const wy = manualMode ? clamp(y, 0, maxS) : wrap(y, halfH);
+        track.style.transform = `translate3d(0, ${(-wy).toFixed(2)}px, 0)`;
+        if (thumb && bar) {
+          const trackH = bar.clientHeight || viewport.clientHeight;
+          const thumbH = thumb.offsetHeight || trackH * 0.36;
+          const prog = manualMode ? (maxS > 0 ? wy / maxS : 0) : (wy / halfH);
+          thumb.style.transform = `translate3d(0, ${(prog * Math.max(0, trackH - thumbH)).toFixed(2)}px, 0)`;
+        }
+      };
+
+      const tick = (now) => {
+        const dt = Math.min(48, Math.max(0, now - lastT));
+        lastT = now;
+        const halfH = firstGroup.offsetHeight || 0;
+        if (halfH <= 40) { raf = 0; return; }
+
+        const autoOn = inView && !document.hidden && !hovered && !focused && !touching && !interacting;
+        if (autoOn) {
+          manualMode = false;
+          targetY += (dt / 1000) * 28; // calm continuous 28px/sec glide (loops seamlessly)
+        }
+
+        // Lenis-style sub-pixel GPU lerp smoothing (zero integer scrollTop snapping)
+        const diff = targetY - y;
+        if (autoOn || touching || Math.abs(diff) > 0.08) {
+          y += diff * (touching ? 0.35 : 0.095);
+          if (!manualMode && Math.abs(targetY) > halfH * 8) {
+            const shift = Math.trunc(y / halfH) * halfH;
+            y -= shift;
+            targetY -= shift;
+          }
+          render(halfH);
+          raf = requestAnimationFrame(tick);
+        } else {
+          y = targetY;
+          render(halfH);
+          raf = 0;
+        }
+      };
+
+      const kick = () => {
+        if (!raf) {
+          lastT = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      };
+
+      viewport.addEventListener("mouseenter", () => { hovered = true; });
+      viewport.addEventListener("mouseleave", () => {
+        hovered = false;
+        if (!interacting && !focused && !touching) manualMode = false;
+        kick();
+      });
+      viewport.addEventListener("focusin", () => { focused = true; });
+      viewport.addEventListener("focusout", (e) => {
+        if (!viewport.contains(e.relatedTarget)) {
+          focused = false;
+          if (!interacting && !hovered && !touching) manualMode = false;
+          kick();
+        }
+      });
+
+      viewport.addEventListener("wheel", (e) => {
+        const halfH = firstGroup.offsetHeight || 0;
+        if (halfH <= 40) return;
+        const maxS = getMaxS(halfH);
+        enterManual(halfH);
+
+        // At top scrolling up, or at bottom scrolling down: let Lenis scroll the main page smoothly!
+        const atTop = targetY <= 1 && y <= 4;
+        const atBottom = targetY >= maxS - 1 && y >= maxS - 4;
+        if ((e.deltaY > 0 && atBottom) || (e.deltaY < 0 && atTop)) {
+          pauseBriefly();
+          return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+        targetY = clamp(targetY + e.deltaY * 0.9, 0, maxS);
+        pauseBriefly();
+        kick();
+      }, { passive: false });
+
+      let touchY = 0;
+      let touchLastT = 0;
+      let touchVel = 0;
+      viewport.addEventListener("touchstart", (e) => {
+        if (!e.touches.length) return;
+        const halfH = firstGroup.offsetHeight || 0;
+        if (halfH > 40) enterManual(halfH);
+        touching = true;
+        touchY = e.touches[0].clientY;
+        touchLastT = performance.now();
+        touchVel = 0;
+        pauseBriefly();
+        kick();
+      }, { passive: true });
+      viewport.addEventListener("touchmove", (e) => {
+        if (!touching || !e.touches.length) return;
+        const halfH = firstGroup.offsetHeight || 0;
+        const maxS = getMaxS(halfH);
+        const ny = e.touches[0].clientY;
+        const now = performance.now();
+        const dy = touchY - ny;
+        touchVel = dy / Math.max(8, now - touchLastT);
+        touchY = ny;
+        touchLastT = now;
+        targetY = clamp(targetY + dy, 0, maxS);
+        pauseBriefly();
+        kick();
+      }, { passive: true });
+      viewport.addEventListener("touchend", () => {
+        if (!touching) return;
+        touching = false;
+        const maxS = getMaxS(firstGroup.offsetHeight || 0);
+        targetY = clamp(targetY + touchVel * 220, 0, maxS);
+        pauseBriefly();
+        kick();
+      }, { passive: true });
+
+      document.addEventListener("visibilitychange", kick);
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((entries) => {
+          inView = entries.some((en) => en.isIntersecting);
+          if (inView) kick();
+        }, { threshold: 0.1 }).observe(viewport);
+      } else {
+        inView = true;
+        kick();
+      }
+    }
+
+    /* news: 3-column row */
     const pool = I.news.filter((n) => n.image && NEWS_CATS.includes(n.category) && n.id !== I.cover.essay).slice(0, 4);
     const newsEl = $("[data-newsroom]");
     if (pool.length && newsEl) {
-      const lead = pool[0];
       const trio = pool.slice(1, 4);
       newsEl.innerHTML = `
         <div class="nr-main-col">
-          ${lead ? `
-            <article class="nr-feature">
-              <div class="nr-feature-text">
-                <p class="nr-kicker">${esc(lead.category)}</p>
-                <h3 class="nr-feature-title"><a href="${u.story(lead.id)}">${esc(lead.title)}</a></h3>
-                ${lead.standfirst ? `<p class="nr-feature-dek">${esc(lead.standfirst)}</p>` : ""}
-                <time class="nr-date">${J.date(lead.date)}</time>
-              </div>
-              <a class="nr-feature-media" href="${u.story(lead.id)}" aria-label="${esc(lead.title)}">${J.newsImg(lead)}</a>
-            </article>` : ""}
           ${trio.length ? `
-            <div class="nr-sub-head" aria-hidden="true"></div>
             <div class="nr-trio">
               ${trio.map((n) => `
                 <article class="nr-mini">
@@ -404,9 +567,8 @@
     J.inkReveal($("[data-brief]"));
 
 
-    /* events: rows and day numerals roll up together */
-    g.fromTo(".cal-item", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: J.ease, stagger: 0.06, scrollTrigger: { trigger: ".cal-list", start: "top 95%", once: true } });
-    g.utils.toArray(".ci-day").forEach((n) => J.countUp(n, { trigger: n, start: "top 97%", once: true }));
+    /* events: reveal marquee cleanly on scroll */
+    g.fromTo(".ev-viewport", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.85, ease: J.ease, clearProps: "transform,opacity,visibility", scrollTrigger: { trigger: ".calendar", start: "top 88%", once: true } });
   }
 
   /* Student achievements: interactive spotlight + honours ledger */
