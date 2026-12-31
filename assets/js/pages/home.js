@@ -639,7 +639,7 @@
     let clipTimer = 0;
     let fallbackTimer = 0;
     let clipSeq = 0;
-    const CLIP_SEC = 2;
+    const CLIP_SEC = 4;
 
     const clearClipTimers = () => {
       clearTimeout(clipTimer);
@@ -705,8 +705,10 @@
       if (!s || s !== slides[cur] || s.dataset.clipToken !== tok) return;
       clearClipTimers();
       s.dataset.clipDone = "1";
-      if (v) v.pause();
-      if (canAutoAdvance()) goBy(1);
+      if (canAutoAdvance()) {
+        if (v) v.pause();
+        goBy(1);
+      }
     };
 
     const armClipEnd = (s, v, startAt, tok) => {
@@ -760,7 +762,7 @@
         v = document.createElement("video");
         v.className = "cf-vid";
         v.muted = true;
-        v.loop = false;
+        v.loop = true;
         v.playsInline = true;
         v.preload = "auto";
         v.setAttribute("aria-hidden", "true");
@@ -785,9 +787,10 @@
         }
         v.addEventListener("playing", () => {
           const activeTok = s.dataset.clipToken;
-          if (v.dataset.ready === "1" && canPlayVideo(s) && activeTok && s.dataset.clipDone !== "1") {
+          const keepPlaying = v.dataset.ready === "1" && canPlayVideo(s) && activeTok && (s.dataset.clipDone !== "1" || hovered || focused);
+          if (keepPlaying) {
             frame.classList.add("is-playing");
-            armClipEnd(s, v, startAt, activeTok);
+            if (s.dataset.clipDone !== "1") armClipEnd(s, v, startAt, activeTok);
           } else {
             v.pause();
             if (s.dataset.clipDone !== "1") frame.classList.remove("is-playing");
@@ -810,12 +813,12 @@
         const scrim = $(".cf-scrim", frame);
         if (scrim) frame.insertBefore(v, scrim);
         else frame.appendChild(v);
-        armFallback(s, tok, 6000);
+        armFallback(s, tok, 8000);
         return;
       }
 
       if (v.dataset.ready === "1") {
-        armFallback(s, tok, 2600);
+        armFallback(s, tok, 4600);
         if (Math.abs(v.currentTime - startAt) > 0.12) {
           const onSeeked = () => {
             if (canPlayVideo(s) && s.dataset.clipToken === tok) {
@@ -830,7 +833,7 @@
           if (p && p.catch) p.catch(() => { });
         }
       } else {
-        armFallback(s, tok, 6000);
+        armFallback(s, tok, 8000);
       }
     };
 
