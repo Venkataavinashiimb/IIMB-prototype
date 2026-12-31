@@ -636,7 +636,17 @@
     let dragging = false;
     let inView = false;
     let raf = 0;
-    let autoTimer = 0;
+    let clipTimer = 0;
+    let fallbackTimer = 0;
+    let clipSeq = 0;
+    const CLIP_SEC = 2;
+
+    const clearClipTimers = () => {
+      clearTimeout(clipTimer);
+      clearTimeout(fallbackTimer);
+      clipTimer = 0;
+      fallbackTimer = 0;
+    };
 
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const mod = (a, m) => ((a % m) + m) % m;
@@ -689,8 +699,46 @@
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
     const canPlayVideo = (s) => !J.rm && inView && !document.hidden && !dragging && s.classList.contains("is-active");
+    const canAutoAdvance = () => !J.rm && inView && !document.hidden && !hovered && !focused && !dragging;
+
+    const finishClip = (s, v, tok) => {
+      if (!s || s !== slides[cur] || s.dataset.clipToken !== tok) return;
+      clearClipTimers();
+      s.dataset.clipDone = "1";
+      if (v) v.pause();
+      if (canAutoAdvance()) goBy(1);
+    };
+
+    const armClipEnd = (s, v, startAt, tok) => {
+      if (!s || s !== slides[cur] || s.dataset.clipToken !== tok) return;
+      clearClipTimers();
+      const rem = (startAt + CLIP_SEC - v.currentTime) * 1000;
+      if (rem <= 30 || v.ended) {
+        finishClip(s, v, tok);
+        return;
+      }
+      clipTimer = setTimeout(() => {
+        if (!s || s !== slides[cur] || s.dataset.clipToken !== tok) return;
+        if (v.ended || v.currentTime + 0.06 >= startAt + CLIP_SEC) {
+          finishClip(s, v, tok);
+        } else if (!v.paused && !v.seeking) {
+          armClipEnd(s, v, startAt, tok);
+        }
+      }, Math.ceil(rem));
+    };
+
+    const armFallback = (s, tok, ms) => {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(() => {
+        if (!s || s !== slides[cur] || s.dataset.clipToken !== tok) return;
+        if (canAutoAdvance()) goBy(1);
+      }, ms);
+    };
 
     const stopSlideVideo = (s) => {
+      if (!s) return;
+      s.dataset.clipToken = "";
+      s.dataset.clipDone = "";
       const frame = $(".cf-frame", s);
       const v = frame && $(".cf-vid", frame);
       if (frame) frame.classList.remove("is-playing");
@@ -702,55 +750,92 @@
       const src = s.dataset.video;
       const frame = $(".cf-frame", s);
       if (!src || !frame) return;
+      const startAt = parseFloat(s.dataset.videoStart) || 0;
+      const tok = String(++clipSeq);
+      s.dataset.clipToken = tok;
+      s.dataset.clipDone = "";
+
       let v = $(".cf-vid", frame);
       if (!v) {
         v = document.createElement("video");
         v.className = "cf-vid";
         v.muted = true;
-        v.loop = true;
+        v.loop = false;
         v.playsInline = true;
         v.preload = "auto";
         v.setAttribute("aria-hidden", "true");
         v.setAttribute("muted", "");
         v.setAttribute("playsinline", "");
         v.setAttribute("autoplay", "");
-        const startAt = parseFloat(s.dataset.videoStart) || 0;
         if (startAt > 0) {
           v.addEventListener("loadedmetadata", () => {
             if (v.duration > startAt) {
               v.addEventListener("seeked", () => {
                 v.dataset.ready = "1";
-                if (canPlayVideo(s)) v.play().catch(() => { });
+                if (canPlayVideo(s) && s.dataset.clipDone !== "1") v.play().catch(() => { });
               }, { once: true });
               try { v.currentTime = startAt; } catch (_) { v.dataset.ready = "1"; }
             } else {
               v.dataset.ready = "1";
-              if (canPlayVideo(s)) v.play().catch(() => { });
+              if (canPlayVideo(s) && s.dataset.clipDone !== "1") v.play().catch(() => { });
             }
           }, { once: true });
         } else {
           v.dataset.ready = "1";
         }
         v.addEventListener("playing", () => {
-          if (v.dataset.ready === "1" && canPlayVideo(s)) {
+          const activeTok = s.dataset.clipToken;
+          if (v.dataset.ready === "1" && canPlayVideo(s) && activeTok && s.dataset.clipDone !== "1") {
             frame.classList.add("is-playing");
+            armClipEnd(s, v, startAt, activeTok);
           } else {
             v.pause();
-            frame.classList.remove("is-playing");
+            if (s.dataset.clipDone !== "1") frame.classList.remove("is-playing");
           }
+        });
+        v.addEventListener("timeupdate", () => {
+          const activeTok = s.dataset.clipToken;
+          if (!activeTok || s.dataset.clipDone === "1" || v.dataset.ready !== "1") return;
+          if (v.currentTime >= startAt + CLIP_SEC) finishClip(s, v, activeTok);
+        });
+        v.addEventListener("ended", () => {
+          const activeTok = s.dataset.clipToken;
+          if (activeTok && s.dataset.clipDone !== "1") finishClip(s, v, activeTok);
+        });
+        v.addEventListener("error", () => {
+          const activeTok = s.dataset.clipToken;
+          if (activeTok) armFallback(s, activeTok, CLIP_SEC * 1000);
         });
         v.src = src;
         const scrim = $(".cf-scrim", frame);
         if (scrim) frame.insertBefore(v, scrim);
         else frame.appendChild(v);
+        armFallback(s, tok, 6000);
+        return;
       }
+
       if (v.dataset.ready === "1") {
-        const p = v.play();
-        if (p && p.catch) p.catch(() => { });
+        armFallback(s, tok, 2600);
+        if (Math.abs(v.currentTime - startAt) > 0.12) {
+          const onSeeked = () => {
+            if (canPlayVideo(s) && s.dataset.clipToken === tok) {
+              const p = v.play();
+              if (p && p.catch) p.catch(() => { });
+            }
+          };
+          v.addEventListener("seeked", onSeeked, { once: true });
+          try { v.currentTime = startAt; } catch (_) { onSeeked(); }
+        } else {
+          const p = v.play();
+          if (p && p.catch) p.catch(() => { });
+        }
+      } else {
+        armFallback(s, tok, 6000);
       }
     };
 
     const syncVideos = () => {
+      clearClipTimers();
       slides.forEach((s, i) => {
         if (i === cur && canPlayVideo(s)) startSlideVideo(s);
         else stopSlideVideo(s);
@@ -773,17 +858,26 @@
       });
     };
 
-    const scheduleAuto = () => {
-      clearTimeout(autoTimer);
-      if (J.rm || hovered || focused || dragging) return;
-      autoTimer = setTimeout(() => goBy(1), 5500);
+    const resumeAfterHold = () => {
+      if (!canAutoAdvance()) return;
+      const s = slides[cur];
+      if (!s) return;
+      if (s.dataset.clipDone === "1") {
+        goBy(1);
+        return;
+      }
+      const v = $(".cf-vid", s);
+      const startAt = parseFloat(s.dataset.videoStart) || 0;
+      const tok = s.dataset.clipToken;
+      if (v && v.dataset.ready === "1" && tok && v.currentTime >= startAt + CLIP_SEC) {
+        finishClip(s, v, tok);
+      }
     };
 
     const goBy = (delta) => {
       targetPos = Math.round(targetPos) + delta;
       updateUI(targetPos);
       kick();
-      scheduleAuto();
     };
 
     const go = (idx) => {
@@ -791,14 +885,13 @@
       targetPos = base + wrapDist(mod(idx, n), base);
       updateUI(targetPos);
       kick();
-      scheduleAuto();
     };
 
-    stage.addEventListener("mouseenter", () => { hovered = true; clearTimeout(autoTimer); });
-    stage.addEventListener("mouseleave", () => { hovered = false; scheduleAuto(); });
-    stage.addEventListener("focusin", () => { focused = true; clearTimeout(autoTimer); });
+    stage.addEventListener("mouseenter", () => { hovered = true; });
+    stage.addEventListener("mouseleave", () => { hovered = false; resumeAfterHold(); });
+    stage.addEventListener("focusin", () => { focused = true; });
     stage.addEventListener("focusout", (e) => {
-      if (!stage.contains(e.relatedTarget)) { focused = false; scheduleAuto(); }
+      if (!stage.contains(e.relatedTarget)) { focused = false; resumeAfterHold(); }
     });
 
     viewport.addEventListener("keydown", (e) => {
@@ -821,7 +914,7 @@
       dragging = true;
       sx = e.clientX; lastX = e.clientX; lastT = performance.now();
       startPos = pos; vel = 0; moved = 0;
-      clearTimeout(autoTimer);
+      clearClipTimers();
       stopSlideVideo(slides[cur]);
       viewport.classList.add("is-dragging");
       viewport.setPointerCapture(e.pointerId);
@@ -855,7 +948,6 @@
         targetPos = dest;
         updateUI(dest);
         kick();
-        scheduleAuto();
       }
     };
     viewport.addEventListener("pointerup", endDrag);
@@ -882,7 +974,6 @@
     addEventListener("resize", measure);
     measure();
     updateUI(0);
-    scheduleAuto();
   }
 
   J.page(render, intro);
